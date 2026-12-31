@@ -8,7 +8,7 @@
   .morph{animation:jelly .6s ease}
   @keyframes jelly{30%{border-radius:42% 58% 55% 45%/60% 40% 60% 40%;scale:1.1 .88}60%{border-radius:58% 42% 45% 55%/40% 60% 40% 60%;scale:.94 1.08}}
   .morph-cover{position:fixed;z-index:1000;background:#f6c19f;pointer-events:none}
-  .blob{position:fixed;pointer-events:none;background:#f2a878;opacity:.16;mix-blend-mode:multiply;animation:wobble 9s ease-in-out infinite alternate}
+  .blob{position:fixed;pointer-events:none;background:#f2a878;opacity:.1;mix-blend-mode:multiply;animation:wobble 9s ease-in-out infinite alternate}
   @keyframes wobble{from{border-radius:42% 58% 63% 37%/45% 40% 60% 55%}to{border-radius:63% 37% 40% 60%/58% 63% 37% 42%;rotate:35deg}}
   .card,.hero-card-preview{transition:transform .2s ease}
   :focus-visible{outline:3px solid #a8552d;outline-offset:2px}
@@ -142,4 +142,56 @@
   });
   addEventListener("pointerup", (e) => { if (e.pointerType === "touch") untilt(); });
   addEventListener("pointercancel", untilt);
+})();
+
+// Minimalist content: points outside, details on open, text reveals on scroll
+(() => {
+  if (/explorer/.test(location.pathname)) return;
+  const css = document.createElement("style");
+  css.textContent = `.card{box-shadow:none}
+  .fold-head{cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:12px}
+  .fold-head::after{content:"+";font-size:1.6rem;transition:rotate .35s}
+  .fold-head[aria-expanded=true]::after{rotate:45deg}
+  .fold{display:grid;grid-template-rows:0fr;opacity:0;visibility:hidden;transition:grid-template-rows .5s ease,opacity .4s,visibility .5s}
+  .fold>div{overflow:hidden;min-height:0}
+  .fold.open{grid-template-rows:1fr;opacity:1;visibility:visible}
+  .dash{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px;padding-block:28px}
+  .dash a{display:grid;gap:4px;padding:28px 20px;border:1px solid #e2966a;border-radius:24px;text-decoration:none;color:inherit}
+  .dash b{font-size:1.4rem}`;
+  document.head.append(css);
+  function setup() {
+    document.querySelectorAll(".card").forEach((card) => {
+      const head = card.querySelector("h3");
+      if (!head || !head.nextElementSibling) return;
+      const fold = document.createElement("div"), inner = document.createElement("div");
+      fold.className = "fold";
+      while (head.nextSibling) inner.append(head.nextSibling);
+      fold.append(inner);
+      head.after(fold);
+      head.classList.add("fold-head");
+      head.tabIndex = 0;
+      head.setAttribute("role", "button");
+      head.setAttribute("aria-expanded", "false");
+      const toggle = () => head.setAttribute("aria-expanded", fold.classList.toggle("open"));
+      head.addEventListener("click", toggle);
+      head.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" || e.key === " ") { e.preventDefault(); toggle(); }
+      });
+    });
+    if (!window.IntersectionObserver || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const seen = new IntersectionObserver((entries) => {
+      entries.filter((e) => e.isIntersecting).forEach((e, i) => {
+        seen.unobserve(e.target);
+        e.target.style.opacity = "";
+        e.target.animate([{ opacity: 0, translate: "0 28px", filter: "blur(6px)" }, { opacity: 1, translate: "0 0", filter: "blur(0)" }],
+          { duration: 700, delay: i * 80, easing: "cubic-bezier(.2,.7,.2,1)", fill: "backwards" });
+      });
+    });
+    document.querySelectorAll("main h1, main h2, main p, main li, .card, .dash a").forEach((n) => {
+      if (n.parentElement.closest(".card")) return;
+      n.style.opacity = "0";
+      seen.observe(n);
+    });
+  }
+  addEventListener("DOMContentLoaded", () => setTimeout(setup));
 })();

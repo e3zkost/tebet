@@ -282,7 +282,8 @@
   sunLight.position.set(11, 16, 12);
   sunLight.castShadow = true;
   const shadowRes = isMobile ? 1024 : 2048;
-  sunLight.shadow.mapSize.set(shadowRes, shadowRes);
+  sunLight.shadow.mapSize.set(shadowRes * 2, shadowRes * 2);
+  sunLight.shadow.normalBias = 0.02;
   sunLight.shadow.camera.near = 1;
   sunLight.shadow.camera.far = 48;
   sunLight.shadow.camera.left = -16;
@@ -312,6 +313,13 @@
   // Dynamic registries for raycasting, labels, animations
   let outsideHotspots = [];
   let hallwayDoorMeshes = [];
+  const lamps = [];
+  let mood = "Day", fadeKey = "";
+  const MOODS = {
+    Day: { sun: 1, hemi: 1, color: 0xffe9cd, exp: 1.07, sky: 0xf7dfc9, lamp: 0 },
+    Sunset: { sun: 1.1, hemi: 0.7, color: 0xff9a52, exp: 1.02, sky: 0xf0a97e, lamp: 0.9 },
+    Night: { sun: 0.22, hemi: 0.42, color: 0x9db4ff, exp: 0.95, sky: 0x1d2238, lamp: 2 }
+  };
   let hallwayDoorPivots = [];
   let hallwayFloorMesh = null;
   let hallwayWalkableMeshes = [];
@@ -360,6 +368,17 @@
       ctx.globalCompositeOperation = "source-atop";
       ctx.fillStyle = ctx.createPattern(grainTile(), "repeat");
       ctx.fillRect(0, 0, c.width, c.height);
+      for (let i = 0; i < 10; i++) {
+        const x = Math.random() * c.width, y = Math.random() * c.height, r = c.width * (0.1 + Math.random() * 0.2);
+        const tone = i % 2 ? "70,40,20" : "255,244,225";
+        for (const dx of [-c.width, 0, c.width]) for (const dy of [-c.height, 0, c.height]) {
+          const blot = ctx.createRadialGradient(x + dx, y + dy, 0, x + dx, y + dy, r);
+          blot.addColorStop(0, `rgba(${tone},0.07)`);
+          blot.addColorStop(1, `rgba(${tone},0)`);
+          ctx.fillStyle = blot;
+          ctx.fillRect(0, 0, c.width, c.height);
+        }
+      }
     }
     const t = new THREE.CanvasTexture(c);
     t.wrapS = THREE.RepeatWrapping;
@@ -994,6 +1013,9 @@
     emissiveWarm: new THREE.MeshStandardMaterial({ color: 0xfff2dc, emissive: 0xffd59e, emissiveIntensity: 1.1, roughness: 0.3 }),
     rubberTire: new THREE.MeshStandardMaterial({ color: 0x201f1f, roughness: 0.9 })
   };
+  Object.values(MAT).forEach((m) => {
+    if (m.map && !m.bumpMap) { m.bumpMap = m.map; m.bumpScale = 0.008; }
+  });
 
   // =========================================================================
   // SCULPTED REUSABLE PROPS
@@ -1704,6 +1726,14 @@
     mainDoorPivot.add(dHandle);
     mainDoorPivot.rotation.y = -0.35; // welcomingly slightly open
     grp.add(mainDoorPivot);
+    [0.45, 1.93].forEach((x) => {
+      const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.08, 16, 12), MAT.emissiveWarm);
+      bulb.position.set(x, 2.1, 0.22);
+      const glow = new THREE.PointLight(0xffc27a, 0, 6, 2);
+      glow.position.set(x, 2.1, 0.45);
+      lamps.push(glow);
+      grp.add(bulb, glow);
+    });
 
     // Carport columns
     [-4.3, 4.3].forEach((px) => {
@@ -2695,10 +2725,24 @@
   let autoLook = false;
 
   let camKey = "", camTime = 0;
+  function applyMood() {
+    const m = MOODS[mood];
+    const base = state.stage === "outside" ? [1.32, 0.86] : state.stage === "hallway" ? [0.42, 0.76] : [0.98, 0.96];
+    sunLight.intensity = base[0] * m.sun;
+    hemiLight.intensity = base[1] * m.hemi;
+    sunLight.color.set(m.color);
+    renderer.toneMappingExposure = m.exp;
+    if (state.stage === "outside") {
+      scene.background.set(m.sky);
+      scene.fog.color.set(m.sky);
+    }
+    lamps.forEach((l) => { l.intensity = m.lamp; });
+  }
+
   function damping() {
     const key = [state.stage, state.floor, state.roomId, state.roomViewMode].join();
     const now = performance.now();
-    const k = key !== camKey ? 1 : 1 - Math.exp(-Math.min(50, now - camTime) * 0.016);
+    const k = key !== camKey ? 1 : 1 - Math.exp(-Math.min(50, now - camTime) * 0.011);
     camKey = key;
     camTime = now;
     return k;
@@ -3557,6 +3601,15 @@
       selectionRing.scale.set(s, s, 1);
     }
 
+    const stageKey = [state.stage, state.floor, state.roomId, state.roomViewMode].join();
+    if (stageKey !== fadeKey) {
+      fadeKey = stageKey;
+      el.canvas.animate([{ opacity: 0, filter: "blur(10px)" }, { opacity: 1, filter: "blur(0)" }], { duration: 800, easing: "ease-out" });
+      if (state.stage === "outside") stageGroups.outside.traverse((o) => {
+        if (o.isMesh && o.material.isMeshStandardMaterial && !o.material.transparent) o.castShadow = o.receiveShadow = true;
+      });
+      applyMood();
+    }
     const fov = state.stage === "room" && state.roomViewMode === "inside" ? 70 : 48;
     if (camera.fov !== fov) { camera.fov = fov; camera.updateProjectionMatrix(); }
     renderer.render(scene, camera);
@@ -3585,7 +3638,12 @@
   }
   const flip = (b) => b.setAttribute("aria-pressed", b.getAttribute("aria-pressed") !== "true") || b.getAttribute("aria-pressed") === "true";
   addTool("Auto look around", (b) => { autoLook = flip(b); });
-  addTool("Evening mode", (b) => { el.canvas.style.filter = flip(b) ? "brightness(.65) sepia(.2)" : ""; });
+  addTool("Lighting: Day", (b) => {
+    const names = Object.keys(MOODS);
+    mood = names[(names.indexOf(mood) + 1) % names.length];
+    b.textContent = "Lighting: " + mood;
+    applyMood();
+  });
   addTool("Save photo", () => {
     renderer.render(scene, camera);
     const link = document.createElement("a");
