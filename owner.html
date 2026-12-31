@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Meet the Owner — Annisa Nur | E3Z Kost Tebet</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="bg-blobs" aria-hidden="true">
+    <div class="bg-blob b1"></div><div class="bg-blob b2"></div><div class="bg-blob b3"></div>
+  </div>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="index.html">
+        <span class="brand-mark"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="m3 10 9-7 9 7v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M9 22V12h6v10"/></svg></span>
+        <span>E3Z Kost<small>Tebet Barat</small></span>
+      </a>
+      <nav class="nav-links" id="main-nav-links" aria-label="Main navigation">
+        <a class="nav-link" href="index.html" data-i18n="nav_tour">Guided Tour</a>
+        <a class="nav-link" href="profile.html" data-i18n="nav_about">About Kost</a>
+        <a class="nav-link active" href="owner.html" data-i18n="nav_owner">Owner</a>
+        <a class="nav-link" href="locations.html" data-i18n="nav_locations">Locations</a>
+        <a class="nav-link" href="explorer.html?from=owner" data-i18n="nav_3d">3D Explorer</a>
+      </nav>
+      <div class="topbar-actions">
+        <div class="lang-toggle" role="group" aria-label="Language">
+          <button type="button" class="lang-btn active" data-lang="en">EN</button>
+          <button type="button" class="lang-btn" data-lang="id">ID</button>
+        </div>
+        <button type="button" class="menu-btn" id="mobile-menu-btn" aria-label="Toggle menu">☰</button>
+      </div>
+    </div>
+  </header>
+  <main class="container">
+    <section class="owner-hero" style="margin-bottom:28px;">
+      <div class="owner-avatar">
+        <div class="owner-initials">AN</div>
+        <strong style="font-size:1.25rem;margin-top:10px;">Annisa Nur</strong>
+        <span style="font-size:0.82rem;opacity:0.92;">E3Z Kost Tebet</span>
+      </div>
+      <div>
+        <span class="eyebrow">👋 Direct Owner Contact</span>
+        <h1 class="display-title" style="margin-top:12px;">Annisa Nur</h1>
+        <span id="owner-role" class="pill pill-orange" style="margin-bottom:10px;">Owner &amp; Property Manager</span>
+        <p class="owner-quote" id="owner-quote"></p>
+        <p id="owner-story" style="color:var(--ink-soft);margin:0 0 18px;"></p>
+        <div style="display:flex;flex-wrap:wrap;gap:10px;">
+          <a id="owner-wa-btn" class="btn btn-whatsapp" target="_blank" rel="noopener" href="#">Chat on WhatsApp</a>
+          <a id="owner-ig-btn" class="btn btn-soft" target="_blank" rel="noopener" href="#">@kost_putra_e3z_tebet</a>
+        </div>
+      </div>
+    </section>
+
+    <div class="grid-3" id="owner-promises" style="margin-bottom:28px;"></div>
+
+    <div class="grid-2">
+      <!-- Interactive WhatsApp Message Builder -->
+      <section class="card">
+        <span class="eyebrow">💬 Quick Inquiry</span>
+        <h2 class="section-title">Send a pre-filled WhatsApp message</h2>
+        <div class="form-grid" style="margin-top:14px;">
+          <div class="field">
+            <label for="inq-branch">Branch</label>
+            <select id="inq-branch"></select>
+          </div>
+          <div class="field">
+            <label for="inq-room">Room Type</label>
+            <select id="inq-room"></select>
+          </div>
+          <div class="field">
+            <label for="inq-name">Your Name</label>
+            <input type="text" id="inq-name" placeholder="e.g., Budi" />
+          </div>
+          <div class="field">
+            <label for="inq-date">Planned Move-In</label>
+            <input type="text" id="inq-date" placeholder="e.g., Next Monday / 1 Feb" />
+          </div>
+          <div class="field">
+            <label for="inq-note">Optional Question</label>
+            <textarea id="inq-note" rows="2" placeholder="Ask about parking, tour time, etc."></textarea>
+          </div>
+          <div class="sample-note" id="inq-preview" style="font-style:italic;color:var(--ink);"></div>
+          <a id="inq-send-btn" class="btn btn-whatsapp btn-lg" target="_blank" rel="noopener" href="#">Send via WhatsApp</a>
+        </div>
+      </section>
+
+      <!-- FAQ Accordion -->
+      <section>
+        <span class="eyebrow">❓ FAQ</span>
+        <h2 class="section-title">Frequently asked questions</h2>
+        <div id="faq-list" style="margin-top:14px;"></div>
+      </section>
+    </div>
+  </main>
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <span><strong>E3Z Kost Tebet</strong> · Tebet Barat, Jakarta Selatan</span>
+      <span data-i18n="footer_note">Made with warm vibes for E3Z Kost Tebet · Edit prices &amp; room statuses anytime in data.js</span>
+    </div>
+  </footer>
+  <script src="data.js"></script>
+  <script src="site.js"></script>
+</body>
+</html>

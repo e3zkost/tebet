@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Interactive 3D Explorer — E3Z Kost Tebet</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.188.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.188.0/examples/jsm/"
+    }
+  }
+  </script>
+</head>
+<body class="explorer-body">
+  <!-- Persistent topbar with crystal-clear RETURN path to normal website -->
+  <header class="explorer-topbar">
+    <div class="explorer-topbar-left">
+      <a id="btn-back-web" href="index.html?step=4" class="btn btn-primary btn-sm">
+        ← <span id="back-web-label">Back to Website</span>
+      </a>
+      <div class="hud-pill-group" id="branch-switch-group" aria-label="Choose branch"></div>
+    </div>
+    <div class="explorer-topbar-right">
+      <nav style="display:flex;gap:4px;flex-wrap:wrap;" aria-label="Quick site links">
+        <a class="hud-btn" href="index.html?step=1">Hi!</a>
+        <a class="hud-btn" href="profile.html">About</a>
+        <a class="hud-btn" href="owner.html">Owner</a>
+        <a class="hud-btn" href="locations.html">Locations</a>
+      </nav>
+      <div class="lang-toggle" role="group" aria-label="Language">
+        <button type="button" class="lang-btn active" data-lang="en">EN</button>
+        <button type="button" class="lang-btn" data-lang="id">ID</button>
+      </div>
+      <button type="button" class="btn btn-soft btn-sm" id="btn-toggle-panel">2D Plan</button>
+    </div>
+  </header>
+
+  <main class="explorer-stage" id="explorer-stage">
+    <div class="canvas-wrap">
+      <canvas id="three-canvas"></canvas>
+
+      <!-- Top HUD Controls inside 3D view -->
+      <div class="explorer-hud-top">
+        <div class="hud-pill-group" aria-label="Floor switcher">
+          <button type="button" class="hud-btn active" data-floor-btn="all">All Floors</button>
+          <button type="button" class="hud-btn" data-floor-btn="1">Floor 1</button>
+          <button type="button" class="hud-btn" data-floor-btn="2">Floor 2</button>
+        </div>
+        <div class="hud-pill-group" aria-label="Wall style">
+          <button type="button" class="hud-btn active" data-wall-btn="cutaway">Cutaway</button>
+          <button type="button" class="hud-btn" data-wall-btn="solid">Full Walls</button>
+        </div>
+      </div>
+
+      <!-- Bottom Camera Dock -->
+      <div class="explorer-hud-bottom" aria-label="Camera views">
+        <button type="button" class="hud-btn" data-cam-btn="overview">Overview</button>
+        <button type="button" class="hud-btn" data-cam-btn="front">Front</button>
+        <button type="button" class="hud-btn" data-cam-btn="top">Top-Down</button>
+        <button type="button" class="hud-btn" id="btn-rotate">Auto-Rotate</button>
+      </div>
+
+      <!-- Fallback if opened offline via file:// or WebGL unavailable -->
+      <div class="explorer-fallback" id="webgl-fallback">
+        <span style="font-size:2.4rem;">🏡</span>
+        <h2 class="section-title">Interactive 2D Floor Plan is ready!</h2>
+        <p class="lead" style="text-align:center;margin-bottom:18px;">
+          The 3D WebGL view needs an internet connection (or hosting on GitHub Pages / Netlify / Cloudflare Pages). You can still tap any room on the 2D floor plan panel!
+        </p>
+        <a href="index.html?step=4" class="btn btn-primary">← Back to Website</a>
+      </div>
+    </div>
+
+    <!-- Side Panel: Synchronized 2D Floor Plan + Room Inspector -->
+    <aside class="explorer-side" aria-label="2D Floor Plan and Room Inspector">
+      <div class="floorplan-box">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+          <strong style="font-size:0.86rem;">2D Floor Plan (Synced)</strong>
+          <span style="font-size:0.72rem;color:var(--ink-muted);font-weight:700;">Tap a room</span>
+        </div>
+        <div id="floorplan-container"></div>
+      </div>
+      <div id="inspector-panel"></div>
+      <div class="sample-note">
+        Edit room sizes, prices, or availability anytime in <strong>data.js</strong> — both 3D and 2D floor plans update automatically!
+      </div>
+    </aside>
+  </main>
+
+  <div class="hover-tooltip" id="hover-tooltip"></div>
+
+  <script src="data.js"></script>
+  <script type="module" src="explorer.js"></script>
+</body>
+</html>

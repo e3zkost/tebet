@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>About E3Z Kost Tebet — Facilities &amp; Rules</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="bg-blobs" aria-hidden="true">
+    <div class="bg-blob b1"></div><div class="bg-blob b2"></div><div class="bg-blob b3"></div>
+  </div>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="index.html">
+        <span class="brand-mark"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="m3 10 9-7 9 7v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M9 22V12h6v10"/></svg></span>
+        <span>E3Z Kost<small>Tebet Barat</small></span>
+      </a>
+      <nav class="nav-links" id="main-nav-links" aria-label="Main navigation">
+        <a class="nav-link" href="index.html" data-i18n="nav_tour">Guided Tour</a>
+        <a class="nav-link active" href="profile.html" data-i18n="nav_about">About Kost</a>
+        <a class="nav-link" href="owner.html" data-i18n="nav_owner">Owner</a>
+        <a class="nav-link" href="locations.html" data-i18n="nav_locations">Locations</a>
+        <a class="nav-link" href="explorer.html?from=profile" data-i18n="nav_3d">3D Explorer</a>
+      </nav>
+      <div class="topbar-actions">
+        <div class="lang-toggle" role="group" aria-label="Language">
+          <button type="button" class="lang-btn active" data-lang="en">EN</button>
+          <button type="button" class="lang-btn" data-lang="id">ID</button>
+        </div>
+        <button type="button" class="menu-btn" id="mobile-menu-btn" aria-label="Toggle menu">☰</button>
+      </div>
+    </div>
+  </header>
+  <main class="container">
+    <section class="card" style="background:linear-gradient(145deg,#FFFFFF,#FFF0E3);padding:clamp(26px,4vw,46px);margin-bottom:24px;">
+      <span class="eyebrow">🏡 E3Z Kost Tebet</span>
+      <h1 class="display-title" style="max-width:18ch;">Safe, cozy &amp; close to everything in Tebet</h1>
+      <p class="lead">
+        Whether you're studying at Universitas Sahid or working around Kuningan &amp; Sudirman, our two quiet residential branches give you reliable WiFi, 24-hour access, and peace of mind.
+      </p>
+      <div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:20px;">
+        <a class="btn btn-primary" href="explorer.html?from=profile">🧊 <span data-i18n="nav_3d">3D Explorer</span></a>
+        <a class="btn btn-soft" href="index.html?step=4">← <span data-i18n="nav_tour">Guided Tour</span></a>
+      </div>
+    </section>
+
+    <div class="grid-2" id="profile-branches" style="margin-bottom:28px;"></div>
+
+    <section class="card" style="margin-bottom:28px;">
+      <span class="eyebrow">📋 House Rules</span>
+      <h2 class="section-title">Simple rules that keep everyone comfortable</h2>
+      <div class="pill-row" id="house-rules-list" style="margin-top:14px;"></div>
+    </section>
+
+    <section>
+      <span class="eyebrow">📍 Neighborhood</span>
+      <h2 class="section-title">Nearby landmarks &amp; daily essentials</h2>
+      <div class="grid-3" id="profile-landmarks" style="margin-top:14px;"></div>
+    </section>
+  </main>
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <span><strong>E3Z Kost Tebet</strong> · Tebet Barat, Jakarta Selatan</span>
+      <span data-i18n="footer_note">Made with warm vibes for E3Z Kost Tebet · Edit prices &amp; room statuses anytime in data.js</span>
+    </div>
+  </footer>
+  <script src="data.js"></script>
+  <script src="site.js"></script>
+</body>
+</html>
