@@ -339,6 +339,26 @@
   // PROCEDURAL CANVAS TEXTURES (Rich PBR-feel without external images!)
   // =========================================================================
   const TEX = {};
+  let weather = null;
+  function weatherTile() {
+    if (weather) return weather;
+    weather = document.createElement("canvas");
+    weather.width = weather.height = 256;
+    const g = weather.getContext("2d");
+    for (let i = 0; i < 10; i++) {
+      const x = Math.random() * 256, y = Math.random() * 256, r = 26 + Math.random() * 50;
+      const tone = i % 2 ? "70,40,20" : "255,244,225";
+      for (const dx of [-256, 0, 256]) for (const dy of [-256, 0, 256]) {
+        const blot = g.createRadialGradient(x + dx, y + dy, 0, x + dx, y + dy, r);
+        blot.addColorStop(0, `rgba(${tone},0.07)`);
+        blot.addColorStop(1, `rgba(${tone},0)`);
+        g.fillStyle = blot;
+        g.fillRect(0, 0, 256, 256);
+      }
+    }
+    return weather;
+  }
+
   let grain = null;
   function grainTile() {
     if (grain) return grain;
@@ -368,17 +388,7 @@
       ctx.globalCompositeOperation = "source-atop";
       ctx.fillStyle = ctx.createPattern(grainTile(), "repeat");
       ctx.fillRect(0, 0, c.width, c.height);
-      for (let i = 0; i < 10; i++) {
-        const x = Math.random() * c.width, y = Math.random() * c.height, r = c.width * (0.1 + Math.random() * 0.2);
-        const tone = i % 2 ? "70,40,20" : "255,244,225";
-        for (const dx of [-c.width, 0, c.width]) for (const dy of [-c.height, 0, c.height]) {
-          const blot = ctx.createRadialGradient(x + dx, y + dy, 0, x + dx, y + dy, r);
-          blot.addColorStop(0, `rgba(${tone},0.07)`);
-          blot.addColorStop(1, `rgba(${tone},0)`);
-          ctx.fillStyle = blot;
-          ctx.fillRect(0, 0, c.width, c.height);
-        }
-      }
+      ctx.drawImage(weatherTile(), 0, 0, c.width, c.height);
     }
     const t = new THREE.CanvasTexture(c);
     t.wrapS = THREE.RepeatWrapping;
@@ -2716,7 +2726,13 @@
       walk.pos.copy(goal);
       if (++c.i === c.pts.length) {
         walk.climb = null;
+        if (!c.target) return;
         switchFloorViaStairs(c.target);
+        if (state.floor !== c.target) return;
+        const exit = walk.pos.clone();
+        walk.pos.set(goal.x, goal.y + (c.target === 2 ? -3.05 : 3.05), goal.z);
+        camera.position.copy(walk.pos);
+        walk.climb = { target: null, i: 0, pts: [exit] };
       }
     }
   }
@@ -3604,7 +3620,6 @@
     const stageKey = [state.stage, state.floor, state.roomId, state.roomViewMode].join();
     if (stageKey !== fadeKey) {
       fadeKey = stageKey;
-      el.canvas.animate([{ opacity: 0, filter: "blur(10px)" }, { opacity: 1, filter: "blur(0)" }], { duration: 800, easing: "ease-out" });
       if (state.stage === "outside") stageGroups.outside.traverse((o) => {
         if (o.isMesh && o.material.isMeshStandardMaterial && !o.material.transparent) o.castShadow = o.receiveShadow = true;
       });
@@ -3627,7 +3642,7 @@
 
   const bar = document.createElement("div");
   bar.className = "tour-bar";
-  el.viewportCard.after(bar);
+  el.viewportCard.parentElement.before(bar);
   function addTool(text, onClick) {
     const b = document.createElement("button");
     b.type = "button";
