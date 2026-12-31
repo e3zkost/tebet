@@ -1,6 +1,7 @@
 /*
- * E3Z Kost Tebet — Upgraded 3-Stage Interactive 3D Explorer & 2D Floor Plan
- * Stages: 1. Outside Street View  ->  2. Inside Hallway Walkthrough  ->  3. Room 360° + Item Inspector
+ * E3Z Kost Tebet — v4 Interactive 3-Stage 3D Explorer & 2D Floor Plan
+ * Upgrades: Walkable 2-story U-turn stairs, inward-swinging doors, natural swipe direction,
+ * walkable Room Inside mode w/ furniture collision, paired PBR bump maps & contact shadows.
  * Built for Three.js r147 (works via https:// GitHub Pages AND local file://).
  */
 (function () {
@@ -17,6 +18,7 @@
     viewportCard: document.getElementById("viewportCard"),
     loadingOverlay: document.getElementById("loadingOverlay"),
     loadingText: document.getElementById("loadingText"),
+    stageToast: document.getElementById("stageToast"),
     floorplanWrap: document.getElementById("floorplanWrap"),
     floorplanSvg: document.getElementById("floorplanSvg"),
     fpTitle: document.getElementById("fpTitle"),
@@ -258,7 +260,8 @@
   }
 
   state.webglReady = true;
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  const isMobile = /Mobi|Android|iPhone|iPad|iPod/i.test(navigator.userAgent || "") || window.innerWidth <= 768;
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, isMobile ? 1.5 : 2));
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   renderer.outputEncoding = THREE.sRGBEncoding;
@@ -278,7 +281,8 @@
   const sunLight = new THREE.DirectionalLight(0xffe9cd, 1.32);
   sunLight.position.set(11, 16, 12);
   sunLight.castShadow = true;
-  sunLight.shadow.mapSize.set(2048, 2048);
+  const shadowRes = isMobile ? 1024 : 2048;
+  sunLight.shadow.mapSize.set(shadowRes, shadowRes);
   sunLight.shadow.camera.near = 1;
   sunLight.shadow.camera.far = 48;
   sunLight.shadow.camera.left = -16;
@@ -289,9 +293,13 @@
   sunLight.shadow.normalBias = 0.025;
   scene.add(sunLight);
 
-  const fillLight = new THREE.DirectionalLight(0xe5eff8, 0.36);
+  const fillLight = new THREE.DirectionalLight(0xe5eff8, 0.38);
   fillLight.position.set(-10, 8, -9);
   scene.add(fillLight);
+
+  const rimLight = new THREE.DirectionalLight(0xffcf9e, 0.30);
+  rimLight.position.set(4, 10, -14);
+  scene.add(rimLight);
 
   // Top-level stage containers
   const stageGroups = {
@@ -306,6 +314,11 @@
   let hallwayDoorMeshes = [];
   let hallwayDoorPivots = [];
   let hallwayFloorMesh = null;
+  let hallwayWalkableMeshes = [];
+  let hallwayStairHotspot = null;
+  let roomFloorMesh = null;
+  let roomColliders = []; // { minX, maxX, minZ, maxZ }
+  let toastTimer = null;
   let roomWallGroups = {}; // north, south, east, west -> { sill, upper, normal }
   let roomItemRegistry = []; // { id, num, name, category, desc, size, included, meshGroup, anchor, focusOffset, focusTarget }
   let roomInteractiveMeshes = [];
@@ -648,6 +661,112 @@
       ctx.font = "bold 13px monospace";
       ctx.fillText("23°", w - 53, 35);
     });
+
+    // --- v4 Paired Procedural PBR Bump Maps (linear color space) ---
+    TEX.oakBump = makeCanvasTex(256, 256, (ctx, w, h) => {
+      ctx.fillStyle = "#808080";
+      ctx.fillRect(0, 0, w, h);
+      for (let i = 0; i < 90; i++) {
+        const y = (i / 90) * h;
+        ctx.strokeStyle = i % 3 === 0 ? "#5a5a5a" : "#9c9c9c";
+        ctx.lineWidth = 1 + (i % 3);
+        ctx.beginPath();
+        ctx.moveTo(0, y);
+        ctx.bezierCurveTo(w * 0.3, y + Math.sin(i) * 4, w * 0.7, y - Math.cos(i) * 4, w, y);
+        ctx.stroke();
+      }
+    }, 1, 1, false);
+
+    TEX.plankBump = makeCanvasTex(512, 512, (ctx, w, h) => {
+      ctx.fillStyle = "#969696";
+      ctx.fillRect(0, 0, w, h);
+      const rows = 8;
+      const rh = h / rows;
+      for (let r = 0; r < rows; r++) {
+        ctx.strokeStyle = "#2f2f2f";
+        ctx.lineWidth = 3;
+        ctx.strokeRect(0, r * rh, w, rh);
+        const split = ((r * 173) % 340) + 80;
+        ctx.beginPath();
+        ctx.moveTo(split, r * rh);
+        ctx.lineTo(split, (r + 1) * rh);
+        ctx.stroke();
+        for (let g = 0; g < 8; g++) {
+          ctx.strokeStyle = g % 2 === 0 ? "#858585" : "#a6a6a6";
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.moveTo(0, r * rh + g * (rh / 8));
+          ctx.lineTo(w, r * rh + g * (rh / 8) + Math.sin(r + g) * 2);
+          ctx.stroke();
+        }
+      }
+    }, 2, 2, false);
+
+    TEX.tileBump = makeCanvasTex(512, 512, (ctx, w, h) => {
+      ctx.fillStyle = "#303030";
+      ctx.fillRect(0, 0, w, h);
+      const cells = 4;
+      const s = w / cells;
+      ctx.fillStyle = "#d8d8d8";
+      for (let x = 0; x < cells; x++) {
+        for (let y = 0; y < cells; y++) {
+          ctx.fillRect(x * s + 4, y * s + 4, s - 8, s - 8);
+        }
+      }
+    }, 3, 3, false);
+
+    TEX.bathTileBump = makeCanvasTex(256, 256, (ctx, w, h) => {
+      ctx.fillStyle = "#303030";
+      ctx.fillRect(0, 0, w, h);
+      const s = w / 4;
+      ctx.fillStyle = "#d8d8d8";
+      for (let x = 0; x < 4; x++) {
+        for (let y = 0; y < 4; y++) {
+          ctx.fillRect(x * s + 3, y * s + 3, s - 6, s - 6);
+        }
+      }
+    }, 2, 2, false);
+
+    TEX.stuccoBump = makeCanvasTex(256, 256, (ctx, w, h) => {
+      ctx.fillStyle = "#808080";
+      ctx.fillRect(0, 0, w, h);
+      for (let i = 0; i < 2400; i++) {
+        const v = 96 + Math.floor(Math.random() * 68);
+        ctx.fillStyle = `rgb(${v},${v},${v})`;
+        ctx.fillRect(Math.random() * w, Math.random() * h, 3, 3);
+      }
+    }, 2, 2, false);
+
+    TEX.gymRubberBump = makeCanvasTex(256, 256, (ctx, w, h) => {
+      ctx.fillStyle = "#7a7a7a";
+      ctx.fillRect(0, 0, w, h);
+      for (let i = 0; i < 1800; i++) {
+        const v = Math.random() > 0.5 ? 160 : 80;
+        ctx.fillStyle = `rgb(${v},${v},${v})`;
+        ctx.fillRect(Math.random() * w, Math.random() * h, 2, 2);
+      }
+    }, 3, 3, false);
+
+    TEX.mattressBump = makeCanvasTex(256, 256, (ctx, w, h) => {
+      ctx.fillStyle = "#909090";
+      ctx.fillRect(0, 0, w, h);
+      ctx.strokeStyle = "#484848";
+      ctx.lineWidth = 3;
+      for (let i = -h; i < w + h; i += 32) {
+        ctx.beginPath(); ctx.moveTo(i, 0); ctx.lineTo(i + h, h); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(i + h, 0); ctx.lineTo(i, h); ctx.stroke();
+      }
+    }, 1, 1, false);
+
+    // Soft radial contact shadow sprite (grounding props cheaply on mobile GPUs)
+    TEX.contactShadow = makeCanvasTex(128, 128, (ctx, w, h) => {
+      const grad = ctx.createRadialGradient(w / 2, h / 2, 6, w / 2, h / 2, w / 2);
+      grad.addColorStop(0, "rgba(42, 28, 20, 0.52)");
+      grad.addColorStop(0.55, "rgba(42, 28, 20, 0.22)");
+      grad.addColorStop(1, "rgba(42, 28, 20, 0)");
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, w, h);
+    }, 1, 1, true);
   }
 
   function makeSignTexture(text, bg = "#352822", fg = "#f6c19f", w = 512, h = 112) {
@@ -756,6 +875,28 @@
     return m;
   }
 
+  function addContactShadow(parent, w, d, x, z, y = 0.008, opacity = 0.34) {
+    const mat = new THREE.MeshBasicMaterial({
+      map: TEX.contactShadow,
+      transparent: true,
+      opacity,
+      depthWrite: false
+    });
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(w, d), mat);
+    m.rotation.x = -Math.PI / 2;
+    m.position.set(x, y, z);
+    parent.add(m);
+    return m;
+  }
+
+  function showToast(msg, ms = 1800) {
+    if (!el.stageToast) return;
+    el.stageToast.textContent = msg;
+    el.stageToast.classList.remove("hidden");
+    if (toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.stageToast.classList.add("hidden"), ms);
+  }
+
   function tagItem(group, itemId) {
     group.traverse((obj) => {
       if (obj.isMesh) obj.userData.itemId = itemId;
@@ -764,23 +905,23 @@
 
   // Reusable PBR Materials
   const MAT = {
-    stucco: new THREE.MeshStandardMaterial({ map: TEX.stucco, roughness: 0.9, metalness: 0.02 }),
+    stucco: new THREE.MeshStandardMaterial({ map: TEX.stucco, bumpMap: TEX.stuccoBump, bumpScale: 0.012, roughness: 0.9, metalness: 0.02 }),
     peachTrim: new THREE.MeshStandardMaterial({ color: 0xf4bd98, roughness: 0.72 }),
     apricot: new THREE.MeshStandardMaterial({ color: 0xe2966a, roughness: 0.65 }),
     terracotta: new THREE.MeshStandardMaterial({ color: 0xa8552d, roughness: 0.62 }),
     darkInk: new THREE.MeshStandardMaterial({ color: 0x352822, roughness: 0.55, metalness: 0.25 }),
-    oak: new THREE.MeshStandardMaterial({ map: TEX.oak, roughness: 0.65 }),
-    walnut: new THREE.MeshStandardMaterial({ map: TEX.walnut, roughness: 0.6 }),
-    plankFloor: new THREE.MeshStandardMaterial({ map: TEX.plankFloor, roughness: 0.55 }),
-    tileCream: new THREE.MeshStandardMaterial({ map: TEX.tileCream, roughness: 0.36 }),
-    tileBath: new THREE.MeshStandardMaterial({ map: TEX.tileBath, roughness: 0.28 }),
-    gymRubber: new THREE.MeshStandardMaterial({ map: TEX.gymRubber, roughness: 0.88 }),
+    oak: new THREE.MeshStandardMaterial({ map: TEX.oak, bumpMap: TEX.oakBump, bumpScale: 0.01, roughness: 0.62 }),
+    walnut: new THREE.MeshStandardMaterial({ map: TEX.walnut, bumpMap: TEX.oakBump, bumpScale: 0.012, roughness: 0.58 }),
+    plankFloor: new THREE.MeshStandardMaterial({ map: TEX.plankFloor, bumpMap: TEX.plankBump, bumpScale: 0.018, roughness: 0.52 }),
+    tileCream: new THREE.MeshStandardMaterial({ map: TEX.tileCream, bumpMap: TEX.tileBump, bumpScale: 0.012, roughness: 0.32 }),
+    tileBath: new THREE.MeshStandardMaterial({ map: TEX.tileBath, bumpMap: TEX.bathTileBump, bumpScale: 0.012, roughness: 0.26 }),
+    gymRubber: new THREE.MeshStandardMaterial({ map: TEX.gymRubber, bumpMap: TEX.gymRubberBump, bumpScale: 0.016, roughness: 0.88 }),
     metalBlack: new THREE.MeshStandardMaterial({ color: 0x2a2523, roughness: 0.42, metalness: 0.78 }),
     chrome: new THREE.MeshStandardMaterial({ color: 0xd9dfe2, roughness: 0.18, metalness: 0.92 }),
     brass: new THREE.MeshStandardMaterial({ color: 0xd9a86c, roughness: 0.32, metalness: 0.82 }),
     ceramic: new THREE.MeshStandardMaterial({ color: 0xfffcfa, roughness: 0.18, metalness: 0.04 }),
     linenWhite: new THREE.MeshStandardMaterial({ color: 0xfaf5ef, roughness: 0.92 }),
-    mattress: new THREE.MeshStandardMaterial({ map: TEX.mattress, roughness: 0.88 }),
+    mattress: new THREE.MeshStandardMaterial({ map: TEX.mattress, bumpMap: TEX.mattressBump, bumpScale: 0.015, roughness: 0.88 }),
     peachFabric: new THREE.MeshStandardMaterial({ color: 0xf0ab80, roughness: 0.85 }),
     terracottaFabric: new THREE.MeshStandardMaterial({ color: 0xc26c44, roughness: 0.88 }),
     sageFabric: new THREE.MeshStandardMaterial({ color: 0x769470, roughness: 0.82 }),
@@ -1517,10 +1658,12 @@
     s1.position.set(-2.35, 0.08, 1.25);
     s1.rotation.y = 0.28;
     grp.add(s1);
+    addContactShadow(grp, 0.95, 2.05, -2.35, 1.25, 0.085, 0.42);
     const s2 = buildScooter(0x6c8899);
     s2.position.set(-1.32, 0.08, 1.08);
     s2.rotation.y = 0.18;
     grp.add(s2);
+    addContactShadow(grp, 0.95, 2.05, -1.32, 1.08, 0.085, 0.42);
 
     // Front fence walls + sliding slatted gate (partially open!)
     [-3.55, 3.55].forEach((fx) => {
@@ -1544,8 +1687,8 @@
     grp.add(gatePivot);
 
     // Potted tropical plants, shoe rack, mailbox
-    const p1 = buildPottedPlant(1.15); p1.position.set(2.35, 0.08, 1.3); grp.add(p1);
-    const p2 = buildPottedPlant(0.95, 0xc77d55); p2.position.set(-3.95, 0.08, 2.15); grp.add(p2);
+    const p1 = buildPottedPlant(1.15); p1.position.set(2.35, 0.08, 1.3); grp.add(p1); addContactShadow(grp, 0.8, 0.8, 2.35, 1.3, 0.085, 0.34);
+    const p2 = buildPottedPlant(0.95, 0xc77d55); p2.position.set(-3.95, 0.08, 2.15); grp.add(p2); addContactShadow(grp, 0.7, 0.7, -3.95, 2.15, 0.085, 0.34);
     const mail = beveledBox(0.32, 0.38, 0.16, 0.03, 0.01, MAT.darkInk); mail.position.set(2.95, 1.15, 2.95); grp.add(mail);
 
     // Street trees & warm glowing street lamp
@@ -1587,23 +1730,26 @@
     grp.clear();
     hallwayDoorMeshes = [];
     hallwayDoorPivots = [];
+    hallwayWalkableMeshes = [];
+    hallwayStairHotspot = null;
 
-    const branch = getBranch();
     const rooms = getFloorRooms();
     const hallW = 2.6;
     const hallL = 10.6;
     const hallH = 3.05;
+    const is2F = state.floor === 2;
 
     // Tiled corridor floor (raycastable for tap-to-walk!)
     hallwayFloorMesh = new THREE.Mesh(new THREE.PlaneGeometry(hallW, hallL), MAT.tileCream);
     hallwayFloorMesh.rotation.x = -Math.PI / 2;
     hallwayFloorMesh.receiveShadow = true;
     grp.add(hallwayFloorMesh);
+    hallwayWalkableMeshes.push(hallwayFloorMesh);
 
     // Soft peach runner carpet down center
-    const runner = new THREE.Mesh(new THREE.PlaneGeometry(0.95, hallL - 1.2), new THREE.MeshStandardMaterial({ map: TEX.rug, roughness: 0.92 }));
+    const runner = new THREE.Mesh(new THREE.PlaneGeometry(0.95, hallL - 1.6), new THREE.MeshStandardMaterial({ map: TEX.rug, roughness: 0.92 }));
     runner.rotation.x = -Math.PI / 2;
-    runner.position.y = 0.008;
+    runner.position.set(0, 0.008, 0.2);
     runner.receiveShadow = true;
     grp.add(runner);
 
@@ -1620,7 +1766,7 @@
       grp.add(baseboard);
     });
 
-    // Ceiling & warm recessed LED downlights
+    // Corridor ceiling & warm recessed LED downlights
     const ceil = box(hallW + 0.3, 0.15, hallL, new THREE.MeshStandardMaterial({ color: 0xfffaf4, roughness: 0.9 }), false, false);
     ceil.position.set(0, hallH + 0.075, 0);
     grp.add(ceil);
@@ -1628,32 +1774,27 @@
       const ring = cyl(0.14, 0.14, 0.03, 18, MAT.emissiveWarm);
       ring.position.set(0, hallH - 0.01, lz);
       grp.add(ring);
-      const pl = new THREE.PointLight(0xffdfb5, 0.48, 7.2);
+      const pl = new THREE.PointLight(0xffdfb5, 0.45, 7.5);
       pl.position.set(0, hallH - 0.28, lz);
       grp.add(pl);
     });
 
-    // Back wall with bright sunny window + sheer curtains + water dispenser nook
-    const backWall = box(hallW + 0.3, hallH, 0.16, MAT.stucco, false, true);
-    backWall.position.set(0, hallH / 2, -hallL / 2 - 0.08);
-    grp.add(backWall);
-    const bWin = box(1.32, 1.48, 0.06, new THREE.MeshBasicMaterial({ color: 0xfff3e0 }));
-    bWin.position.set(0, 1.65, -hallL / 2 + 0.02);
-    grp.add(bWin);
-    const bFrame = box(1.42, 1.56, 0.04, MAT.oak);
-    bFrame.position.set(0, 1.65, -hallL / 2);
-    grp.add(bFrame);
-    [-0.68, 0.68].forEach((cx) => {
-      const curt = beveledBox(0.24, 1.85, 0.05, 0.04, 0.015, MAT.sheer);
-      curt.position.set(cx, 1.6, -hallL / 2 + 0.09);
-      grp.add(curt);
-    });
+    // Floor indicator sign on wall near stairs
+    const floorBanner = box(0.03, 0.24, 0.72, new THREE.MeshBasicMaterial({ map: makeSignTexture(is2F ? "LEVEL 2F" : "LEVEL 1F", "#352822", "#f6c19f", 256, 86) }));
+    floorBanner.position.set(hallW / 2 - 0.025, 2.15, -4.45);
+    floorBanner.rotation.y = -Math.PI;
+    grp.add(floorBanner);
+
+    // Water dispenser & indoor plant tucked cleanly along sides (leaving stairwell wide open!)
     const disp = buildWaterDispenser();
-    disp.position.set(-0.88, 0, -hallL / 2 + 0.42);
+    disp.position.set(-0.98, 0, -4.05);
     grp.add(disp);
+    addContactShadow(grp, 0.65, 0.65, -0.98, -4.05, 0.009, 0.32);
+
     const hPlant = buildPottedPlant(0.85);
-    hPlant.position.set(0.88, 0, -hallL / 2 + 0.45);
+    hPlant.position.set(0.98, 0, -4.05);
     grp.add(hPlant);
+    addContactShadow(grp, 0.6, 0.6, 0.98, -4.05, 0.009, 0.30);
 
     // Front entry wall behind camera
     const frontWall = box(hallW + 0.3, hallH, 0.16, MAT.stucco, false, true);
@@ -1665,31 +1806,190 @@
     const shoeRack = beveledBox(0.75, 0.52, 0.3, 0.03, 0.01, MAT.walnut);
     shoeRack.position.set(-0.85, 0.26, hallL / 2 - 0.4);
     grp.add(shoeRack);
+    addContactShadow(grp, 0.9, 0.46, -0.85, hallL / 2 - 0.4, 0.009, 0.3);
 
-    // Decorative framed artwork & subtle stairs graphic at front side
+    // Decorative framed artwork
     const art1 = buildFrameArt(TEX.artBotanical, 0.52, 0.66);
     art1.position.set(hallW / 2 - 0.03, 1.62, -2.5);
     art1.rotation.y = -Math.PI / 2;
     grp.add(art1);
 
-    // Room doors along both sides
+    // =======================================================================
+    // WALKABLE 2-STORY U-TURN STAIRCASE BAY (z = -5.0 to -8.4)
+    // Lower flight (left x < 0): 1F -> mid-landing
+    // Upper flight (right x > 0): mid-landing -> 2F
+    // On 2F, entire shaft shifts down by -hallH so 2F corridor aligns with y = 0.
+    // =======================================================================
+    const stairBay = new THREE.Group();
+    stairBay.position.y = is2F ? -hallH : 0;
+    const stairD = 3.45;
+    const totalShaftH = hallH * 2 + 0.4;
+
+    // Arch header trim separating corridor from stairwell opening
+    const archTrimL = box(0.12, hallH, 0.16, MAT.walnut);
+    archTrimL.position.set(-hallW / 2 + 0.05, hallH / 2, -5.0);
+    grp.add(archTrimL);
+    const archTrimR = box(0.12, hallH, 0.16, MAT.walnut);
+    archTrimR.position.set(hallW / 2 - 0.05, hallH / 2, -5.0);
+    grp.add(archTrimR);
+
+    // Shaft enclosing walls & ceiling
+    [-hallW / 2, hallW / 2].forEach((wx) => {
+      const sw = box(0.14, totalShaftH, stairD, MAT.stucco, false, true);
+      sw.position.set(wx + (wx < 0 ? -0.07 : 0.07), totalShaftH / 2, -5.0 - stairD / 2);
+      stairBay.add(sw);
+    });
+    const backWall = box(hallW + 0.3, totalShaftH, 0.16, MAT.stucco, false, true);
+    backWall.position.set(0, totalShaftH / 2, -5.0 - stairD - 0.08);
+    stairBay.add(backWall);
+
+    // Stairwell bright ceiling + downlight
+    const stairCeil = box(hallW + 0.3, 0.15, stairD + 0.3, new THREE.MeshStandardMaterial({ color: 0xfffaf4, roughness: 0.9 }), false, false);
+    stairCeil.position.set(0, totalShaftH, -5.0 - stairD / 2);
+    stairBay.add(stairCeil);
+    const stairLight = new THREE.PointLight(0xffe6c7, 0.55, 8.5);
+    stairLight.position.set(0, hallH * 1.45, -7.2);
+    stairBay.add(stairLight);
+
+    // Tall sunny landing window pouring golden daylight onto both flights
+    const sWin = box(1.56, 2.5, 0.05, new THREE.MeshBasicMaterial({ color: 0xfff3de }));
+    sWin.position.set(0, 3.05, -8.4);
+    stairBay.add(sWin);
+    const sFrame = box(1.68, 2.62, 0.06, MAT.oak);
+    sFrame.position.set(0, 3.05, -8.43);
+    stairBay.add(sFrame);
+    [-0.84, 0.84].forEach((cx) => {
+      const cur = beveledBox(0.22, 2.6, 0.05, 0.03, 0.01, MAT.sheer);
+      cur.position.set(cx, 3.0, -8.32);
+      stairBay.add(cur);
+    });
+    // Mid-landing directional plaque
+    const landingSign = box(0.68, 0.18, 0.03, new THREE.MeshBasicMaterial({ map: makeSignTexture("2F ↑  ·  ↓ 1F", "#352822", "#f6c19f", 256, 68) }));
+    landingSign.position.set(0, 1.56 + 1.0, -8.38);
+    stairBay.add(landingSign);
+
+    const steps = 10;
+    const flightLen = 2.25;
+    const rise = (hallH / 2) / steps;
+    const run = flightLen / steps;
+    const laneW = 1.16;
+
+    // Lower flight (LEFT lane: x = -0.66), climbs from z = -4.95 (y=0) to z = -7.20 (y=1.525)
+    for (let i = 0; i < steps; i++) {
+      const hStep = (i + 1) * rise;
+      const zStep = -4.95 - (i + 0.5) * run;
+      const riser = box(laneW, hStep, run + 0.01, MAT.stucco, true, true);
+      riser.position.set(-0.66, hStep / 2, zStep);
+      stairBay.add(riser);
+      const tread = beveledBox(laneW + 0.02, 0.04, run + 0.05, 0.008, 0.005, MAT.oak);
+      tread.position.set(-0.66, hStep - 0.015, zStep + 0.01);
+      stairBay.add(tread);
+      hallwayWalkableMeshes.push(tread);
+    }
+
+    // Mid-landing platform at y = 1.525 (z = -7.20 to -8.45)
+    const landing = box(hallW, 0.16, 1.28, MAT.tileCream, true, true);
+    landing.position.set(0, hallH / 2 - 0.08, -7.82);
+    stairBay.add(landing);
+    hallwayWalkableMeshes.push(landing);
+    const landEdge = box(hallW, 0.05, 0.06, MAT.oak);
+    landEdge.position.set(0, hallH / 2, -7.2);
+    stairBay.add(landEdge);
+
+    // Upper flight (RIGHT lane: x = +0.66), climbs from z = -7.20 (y=1.525) back to z = -4.95 (y=3.05)
+    for (let i = 0; i < steps; i++) {
+      const yTop = hallH / 2 + (i + 1) * rise;
+      const zStep = -7.20 + (i + 0.5) * run;
+      const tread = beveledBox(laneW + 0.02, 0.045, run + 0.05, 0.008, 0.005, MAT.oak);
+      tread.position.set(0.66, yTop - 0.018, zStep);
+      stairBay.add(tread);
+      hallwayWalkableMeshes.push(tread);
+      const riserBlock = box(laneW, rise + 0.04, 0.04, MAT.stucco, true, true);
+      riserBlock.position.set(0.66, yTop - rise / 2, zStep - run / 2);
+      stairBay.add(riserBlock);
+    }
+
+    // Upper flight side steel stringer + dark safety divider rail down x = 0
+    const lowRail = tubeObj([[0, 0.92, -5.0], [0, hallH / 2 + 0.92, -7.2]], 0.028, 12, 8, MAT.walnut);
+    stairBay.add(lowRail);
+    const upRail = tubeObj([[0, hallH / 2 + 0.92, -7.2], [0, hallH + 0.92, -5.0]], 0.028, 12, 8, MAT.walnut);
+    stairBay.add(upRail);
+    for (let p = 0; p <= 4; p++) {
+      const f = p / 4;
+      const postL = cyl(0.018, 0.018, 0.94, 8, MAT.metalBlack);
+      postL.position.set(0, f * (hallH / 2) + 0.47, -5.0 - f * flightLen);
+      stairBay.add(postL);
+      const postU = cyl(0.018, 0.018, 0.94, 8, MAT.metalBlack);
+      postU.position.set(0, hallH / 2 + f * (hallH / 2) + 0.47, -7.2 + f * flightLen);
+      stairBay.add(postU);
+    }
+
+    // Guard balustrade on 2F left side (prevents stepping off drop-off into lower flight)
+    if (is2F) {
+      const glassGuard = box(1.22, 0.98, 0.03, MAT.glass);
+      glassGuard.position.set(-0.64, 0.5, -5.02);
+      grp.add(glassGuard);
+      const railTop = box(1.26, 0.05, 0.07, MAT.walnut);
+      railTop.position.set(-0.64, 1.0, -5.02);
+      grp.add(railTop);
+      // 2F floor strip cap hiding gap
+      const cap = box(hallW, 0.08, 0.25, MAT.oak);
+      cap.position.set(0.66, -0.04, -5.02);
+      grp.add(cap);
+    } else {
+      // On 1F, subtle ceiling fascia edge closing gap above stairwell entry on right lane
+      const lowBarrier = box(1.18, 0.14, 0.14, MAT.walnut);
+      lowBarrier.position.set(0.64, hallH - 0.07, -5.0);
+      grp.add(lowBarrier);
+      // Small safety rope / post under upper flight underside
+      const underPanel = box(1.16, 1.48, 0.05, MAT.peachTrim);
+      underPanel.position.set(0.66, 0.74, -5.0);
+      grp.add(underPanel);
+      const underSign = box(0.72, 0.20, 0.03, new THREE.MeshBasicMaterial({ map: makeSignTexture("STAIRS ↑ 2F", "#352822", "#f6c19f", 256, 70) }));
+      underSign.position.set(-0.66, 2.02, -4.96);
+      grp.add(underSign);
+    }
+
+    grp.add(stairBay);
+
+    // Clickable floating stair shortcut pin (walk up step-by-step OR tap pin!)
+    hallwayStairHotspot = {
+      pos: new THREE.Vector3(is2F ? 0.66 : -0.66, 1.45, -5.05),
+      label: is2F ? "↓ Stairs to 1F" : "↑ Stairs to 2F",
+      targetFloor: is2F ? 1 : 2
+    };
+
+    // Room doors along both sides (swing INWARD into each room!)
     rooms.forEach((room) => {
       const isLeft = room.side === "left";
       const zPos = room.slot === 0 ? 1.85 : -1.85;
       const xWall = isLeft ? -hallW / 2 : hallW / 2;
       const facing = isLeft ? 1 : -1;
 
+      // Dark warm recessed room interior threshold behind door leaf
+      const recess = box(0.03, 2.18, 0.96, new THREE.MeshBasicMaterial({ color: 0x4b3528 }));
+      recess.position.set(xWall + facing * 0.005, 1.09, zPos);
+      grp.add(recess);
+      const thresholdGlow = box(0.04, 0.14, 0.88, MAT.emissiveWarm);
+      thresholdGlow.position.set(xWall + facing * 0.015, 2.02, zPos);
+      grp.add(thresholdGlow);
+
       // Door outer frame + transom glass
-      const df = box(0.14, 2.38, 1.08, MAT.walnut);
-      df.position.set(xWall + facing * 0.02, 1.19, zPos);
-      grp.add(df);
+      const dfTop = box(0.14, 0.34, 1.08, MAT.walnut);
+      dfTop.position.set(xWall + facing * 0.02, 2.24, zPos);
+      grp.add(dfTop);
+      [-0.51, 0.51].forEach((dz) => {
+        const jamb = box(0.14, 2.16, 0.08, MAT.walnut);
+        jamb.position.set(xWall + facing * 0.02, 1.08, zPos + dz);
+        grp.add(jamb);
+      });
       const transom = box(0.06, 0.22, 0.94, MAT.emissiveWarm);
       transom.position.set(xWall + facing * 0.06, 2.24, zPos);
       grp.add(transom);
 
-      // Pivoting wooden door leaf
+      // Pivoting wooden door leaf (rotates INWARD in swingAndEnterRoom)
       const pivot = new THREE.Group();
-      pivot.position.set(xWall + facing * 0.06, 0.01, zPos - 0.46);
+      pivot.position.set(xWall + facing * 0.055, 0.01, zPos - 0.46);
       const doorColor = room.preset === "gym" ? MAT.terracotta : MAT.oak;
       const leaf = beveledBox(0.065, 2.08, 0.92, 0.02, 0.01, doorColor);
       leaf.position.set(0, 1.04, 0.46);
@@ -1730,6 +2030,10 @@
     roomWallGroups = {};
     roomItemRegistry = [];
     roomInteractiveMeshes = [];
+    roomColliders = [];
+    function addCollider(cx, cz, hw, hd) {
+      roomColliders.push({ minX: cx - hw, maxX: cx + hw, minZ: cz - hd, maxZ: cz + hd });
+    }
 
     const W = room.width;
     const D = room.depth;
@@ -1757,6 +2061,7 @@
     floor.position.y = 0.002;
     floor.receiveShadow = true;
     grp.add(floor);
+    roomFloorMesh = floor;
 
     // Selection glow ring (hidden until an item is tapped)
     selectionRing = new THREE.Mesh(
@@ -1847,6 +2152,8 @@
       const bedX = -W / 2 + bedW / 2 + 0.08;
       const bedZ = -D / 2 + bedL / 2 + 0.08;
       bed.position.set(bedX, 0, bedZ);
+      addCollider(bedX, bedZ, bedW / 2 + 0.04, bedL / 2 + 0.04);
+      addContactShadow(grp, bedW + 0.35, bedL + 0.35, bedX, bedZ, 0.008, 0.32);
       registerItem({
         id: "bed", name: "Platform Bed & Bolster", category: "Sleeping",
         desc: "Minimalist oak platform bed with quilted foam mattress, breathable peach duvet, plump pillow, and Indonesian bolster (guling) for restful nightly sleep.",
@@ -1861,6 +2168,8 @@
       const dZ = -D / 2 + 0.52;
       desk.position.set(dX, 0, dZ);
       desk.rotation.y = -Math.PI / 2;
+      addCollider(dX, dZ, 0.38 * deskScale, 0.48 * deskScale);
+      addContactShadow(grp, 0.72 * deskScale, 1.05 * deskScale, dX, dZ, 0.009, 0.25);
       registerItem({
         id: "desk", name: "Study Desk & Chair", category: "Workspace",
         desc: "Chamfered oak desk sized for a laptop and study materials, paired with a curved cushioned chair, gooseneck lamp, drawer, and books.",
@@ -1875,6 +2184,8 @@
       const wZ = D / 2 - 0.45 * wardScale - 0.08;
       ward.position.set(wX, 0, wZ);
       ward.rotation.y = -Math.PI / 2;
+      addCollider(wX, wZ, 0.28 * wardScale, 0.46 * wardScale);
+      addContactShadow(grp, 0.65 * wardScale, 1.02 * wardScale, wX, wZ, 0.009, 0.30);
       registerItem({
         id: "wardrobe", name: "2-Door Wardrobe", category: "Storage",
         desc: "Tall paneled oak closet with hanging rail and interior shelves to keep shirts, jackets, and everyday essentials neatly organized.",
@@ -1935,6 +2246,7 @@
       const stZ = -D / 2 + 0.24;
       stool.scale.setScalar(0.84);
       stool.position.set(stX, 0, stZ);
+      addCollider(stX, stZ, 0.20, 0.20);
       registerItem({
         id: "lamp", name: "Bedside Stool & Lamp", category: "Lighting",
         desc: "Compact tripod nightstand with warm ceramic bedside lamp — ideal for evening reading, charging your phone, or keeping glasses handy.",
@@ -1957,6 +2269,8 @@
       const bedX = -W / 2 + 0.8;
       const bedZ = -D / 2 + 1.05;
       bed.position.set(bedX, 0, bedZ);
+      addCollider(bedX, bedZ, 0.78, 1.0);
+      addContactShadow(grp, 1.85, 2.25, bedX, bedZ, 0.008, 0.34);
       registerItem({
         id: "bed", name: "Queen Upholstered Bed", category: "Sleeping",
         desc: "Spacious queen-size bed with peach tufted headboard, warm under-bed LED accent glow, dual plump pillows, bolster, and soft duvet.",
@@ -1970,6 +2284,7 @@
       const lamp = buildTableLamp(); lamp.position.set(0, 0.48, 0); ns.add(lamp);
       const nsX = bedX + 0.96;
       ns.position.set(nsX, 0, -D / 2 + 0.26);
+      addCollider(nsX, -D / 2 + 0.26, 0.22, 0.22);
       registerItem({
         id: "nightstand", name: "Nightstand & Ceramic Lamp", category: "Lighting",
         desc: "Walnut bedside drawer cabinet topped with a warm diffused ceramic lamp for winding down before sleep.",
@@ -1983,6 +2298,8 @@
       const dX = W / 2 - 0.68 * exDeskScale - 0.08;
       const dZ = -D / 2 + 0.3 * exDeskScale + 0.08;
       desk.position.set(dX, 0, dZ);
+      addCollider(dX, dZ, 0.66 * exDeskScale, 0.38 * exDeskScale);
+      addContactShadow(grp, 1.45 * exDeskScale, 0.85 * exDeskScale, dX, dZ, 0.009, 0.26);
       registerItem({
         id: "desk", name: "Workstation Desk & Swivel Chair", category: "Workspace",
         desc: "Extra-wide remote-work desk with laptop space, gooseneck lamp, drawer storage, and a swivel ergonomic chair.",
@@ -1995,6 +2312,8 @@
       const wZ = D / 2 - 0.72;
       ward.position.set(wX, 0, wZ);
       ward.rotation.y = Math.PI / 2;
+      addCollider(wX, wZ, 0.28, 0.58);
+      addContactShadow(grp, 0.68, 1.32, wX, wZ, 0.009, 0.30);
       registerItem({
         id: "wardrobe", name: "Full-Height Mirrored Wardrobe", category: "Storage",
         desc: "Floor-to-ceiling twin-door wardrobe featuring an integrated full-length mirror to check outfits easily before stepping out.",
@@ -2028,6 +2347,7 @@
       const fH = cyl(0.012, 0.012, 0.24, 10, MAT.brass);
       fH.position.set(-0.24, 0.56, 0.16); fridge.add(fH);
       fridge.position.set(W / 2 - 0.32, 0, -0.02);
+      addCollider(W / 2 - 0.32, -0.02, 0.26, 0.26);
       registerItem({
         id: "fridge", name: "Mini-Fridge", category: "Appliance",
         desc: "Personal low-wattage mini refrigerator for chilled water, meal-prep boxes, milk, and snacks right inside your suite.",
@@ -2067,6 +2387,7 @@
       bath.add(sPipe);
       const sHead = cyl(0.11, 0.11, 0.024, 18, MAT.chrome); sHead.position.set(0.22, 1.98, 0.42); bath.add(sHead);
       bath.position.set(W / 2 - bW / 2 - 0.04, 0, D / 2 - bD / 2 - 0.04);
+      addCollider(W / 2 - bW / 2 - 0.04, D / 2 - bD / 2 - 0.04, bW / 2 + 0.03, bD / 2 + 0.03);
       registerItem({
         id: "bath", name: "Private En-Suite Bathroom", category: "Bathroom",
         desc: "Glass-partitioned private bathroom fitted with a seated ceramic toilet, vanity sink with chrome faucet, and overhead rain shower.",
@@ -2100,6 +2421,8 @@
       // Squat / Power Rack
       const rack = buildSquatRack();
       rack.position.set(-W / 2 + 0.95, 0, -D / 2 + 0.88);
+      addCollider(-W / 2 + 0.95, -D / 2 + 0.88, 0.72, 0.72);
+      addContactShadow(grp, 1.8, 1.7, -W / 2 + 0.95, -D / 2 + 0.88, 0.009, 0.36);
       registerItem({
         id: "rack", name: "Power / Squat Rack", category: "Strength",
         desc: "Heavy-duty steel squat rack with Olympic barbell, bumper weight plates, peach safety spotter arms, and overhead pull-up bar.",
@@ -2110,6 +2433,8 @@
       const bench = buildWeightBench();
       bench.position.set(-0.35, 0, -0.55);
       bench.rotation.y = 0.25;
+      addCollider(-0.35, -0.55, 0.30, 0.62);
+      addContactShadow(grp, 0.7, 1.35, -0.35, -0.55, 0.009, 0.32);
       registerItem({
         id: "bench", name: "Adjustable Weight Bench", category: "Strength",
         desc: "Padded incline/flat weight bench designed for dumbbell presses, rows, shoulder workouts, and core exercises.",
@@ -2120,6 +2445,8 @@
       const tread = buildTreadmill();
       tread.position.set(-W / 2 + 0.95, 0, D / 2 - 1.12);
       tread.rotation.y = Math.PI / 2;
+      addCollider(-W / 2 + 0.95, D / 2 - 1.12, 0.44, 0.86);
+      addContactShadow(grp, 1.05, 1.95, -W / 2 + 0.95, D / 2 - 1.12, 0.009, 0.36);
       registerItem({
         id: "treadmill", name: "Motorized Treadmill", category: "Cardio",
         desc: "Inclined cardio running deck with digital speed/heart-rate console and curved safety handrails for daily jogging.",
@@ -2130,6 +2457,8 @@
       const dbRack = buildDumbbellRack();
       dbRack.position.set(W / 2 - 0.52, 0, -0.35);
       dbRack.rotation.y = -Math.PI / 2;
+      addCollider(W / 2 - 0.52, -0.35, 0.34, 0.76);
+      addContactShadow(grp, 0.75, 1.7, W / 2 - 0.52, -0.35, 0.009, 0.34);
       registerItem({
         id: "dumbbells", name: "2-Tier Dumbbell Rack", category: "Free Weights",
         desc: "Organized rack stocked with pairs of light-to-heavy hex dumbbells for arms, chest, back, and full-body conditioning.",
@@ -2154,6 +2483,8 @@
       // Hydration station
       const hyd = buildWaterDispenser();
       hyd.position.set(W / 2 - 0.48, 0, -D / 2 + 0.48);
+      addCollider(W / 2 - 0.48, -D / 2 + 0.48, 0.28, 0.28);
+      addContactShadow(grp, 0.72, 0.72, W / 2 - 0.48, -D / 2 + 0.48, 0.009, 0.32);
       registerItem({
         id: "hydration", name: "Hydration Water Station", category: "Amenity",
         desc: "Dedicated drinking water dispenser inside the fitness studio so residents can refill bottles mid-session.",
@@ -2187,13 +2518,161 @@
     pos: new THREE.Vector3(0, 1.56, 4.15),
     yaw: 0,      // 0 looks toward -Z
     pitch: -0.02,
+    stairLane: null, // null | "lower" | "landing" | "upper"
     targetMove: null // Vector3 for tap-to-walk
   };
 
   const roomInsideLook = {
-    yaw: 0.35,
-    pitch: -0.15
+    yaw: 0.25,
+    pitch: -0.12
   };
+
+  const roomWalk = {
+    pos: new THREE.Vector3(0.15, 1.52, 0.8),
+    targetMove: null
+  };
+
+  function getRoomSpawnPos(room) {
+    if (!room) return new THREE.Vector3(0, 1.52, 0.5);
+    if (room.preset === "gym") return new THREE.Vector3(0.25, 1.52, room.depth / 2 - 0.95);
+    if (room.preset === "exclusive") return new THREE.Vector3(-0.08, 1.52, room.depth / 2 - 0.65);
+    return new THREE.Vector3(room.width < 2.2 ? 0.14 : 0.20, 1.52, room.depth / 2 - 0.28);
+  }
+
+  function resolveRoomCollision(pos, room, r = null) {
+    const rad = r !== null ? r : (room.width < 2.2 ? 0.16 : 0.20);
+    const hw = room.width / 2 - rad - 0.04;
+    const hd = room.depth / 2 - rad - 0.04;
+    pos.x = Math.max(-hw, Math.min(hw, pos.x));
+    pos.z = Math.max(-hd, Math.min(hd, pos.z));
+    for (let i = 0; i < roomColliders.length; i++) {
+      const c = roomColliders[i];
+      const nearX = Math.max(c.minX, Math.min(pos.x, c.maxX));
+      const nearZ = Math.max(c.minZ, Math.min(pos.z, c.maxZ));
+      const dx = pos.x - nearX;
+      const dz = pos.z - nearZ;
+      const distSq = dx * dx + dz * dz;
+      if (distSq < rad * rad) {
+        if (distSq > 1e-6) {
+          const dist = Math.sqrt(distSq);
+          pos.x += (dx / dist) * (rad - dist);
+          pos.z += (dz / dist) * (rad - dist);
+        } else {
+          // Inside AABB fallback: push out nearest edge
+          const dL = Math.abs(pos.x - c.minX);
+          const dR = Math.abs(c.maxX - pos.x);
+          const dT = Math.abs(pos.z - c.minZ);
+          const dB = Math.abs(c.maxZ - pos.z);
+          const m = Math.min(dL, dR, dT, dB);
+          if (m === dL) pos.x = c.minX - rad;
+          else if (m === dR) pos.x = c.maxX + rad;
+          else if (m === dT) pos.z = c.minZ - rad;
+          else pos.z = c.maxZ + rad;
+        }
+      }
+    }
+    pos.x = Math.max(-hw, Math.min(hw, pos.x));
+    pos.z = Math.max(-hd, Math.min(hd, pos.z));
+  }
+
+  function switchFloorViaStairs(targetFloor) {
+    if (state.busyTransition) return;
+    state.busyTransition = true;
+    state.floor = targetFloor;
+    buildHallwayStage();
+    walk.stairLane = null;
+    walk.targetMove = null;
+    walk.pos.set(targetFloor === 2 ? 0.62 : -0.62, 1.56, -4.15);
+    walk.yaw = Math.PI; // face down the new hallway toward +Z
+    walk.pitch = -0.02;
+    applyWalkCamera(walk.pos, walk.yaw, walk.pitch);
+    syncUI();
+    showToast(targetFloor === 2 ? "Walked up to Level 2F ↑" : "Walked down to Level 1F ↓");
+    setTimeout(() => { state.busyTransition = false; }, 220);
+  }
+
+  function clamp01(v) { return Math.max(0, Math.min(1, v)); }
+
+  function updateHallwayWalkAndStairs() {
+    const is2F = state.floor === 2;
+    const x = walk.pos.x;
+    const z = walk.pos.z;
+
+    if (!walk.stairLane) {
+      walk.pos.x = Math.max(-0.88, Math.min(0.88, x));
+      walk.pos.z = Math.min(4.35, z);
+      walk.pos.y = 1.56;
+      if (walk.pos.z <= -4.95) {
+        if (!is2F && walk.pos.x <= 0.16) {
+          walk.stairLane = "lower";
+          walk.pos.x = Math.max(-0.96, Math.min(-0.34, walk.pos.x));
+        } else if (is2F && walk.pos.x >= -0.16) {
+          walk.stairLane = "upper";
+          walk.pos.x = Math.max(0.34, Math.min(0.96, walk.pos.x));
+        } else {
+          walk.pos.z = -4.92;
+        }
+      }
+      return;
+    }
+
+    if (walk.stairLane === "lower") {
+      walk.pos.x = Math.max(-0.96, Math.min(-0.34, walk.pos.x));
+      if (!is2F) {
+        if (walk.pos.z > -4.95) {
+          walk.stairLane = null;
+          walk.pos.y = 1.56;
+        } else if (walk.pos.z < -7.25) {
+          walk.stairLane = "landing";
+          walk.pos.y = 1.56 + 1.525;
+        } else {
+          walk.pos.y = 1.56 + clamp01((-4.95 - walk.pos.z) / 2.25) * 1.525;
+        }
+      } else {
+        // Descending back down toward 1F
+        if (walk.pos.z < -7.25) {
+          walk.stairLane = "landing";
+          walk.pos.y = 1.56 - 1.525;
+        } else if (walk.pos.z >= -5.60) {
+          switchFloorViaStairs(1);
+          return;
+        } else {
+          walk.pos.y = 1.56 - 1.525 - clamp01((walk.pos.z + 7.20) / 2.25) * 1.525;
+        }
+      }
+    } else if (walk.stairLane === "landing") {
+      walk.pos.x = Math.max(-0.96, Math.min(0.96, walk.pos.x));
+      walk.pos.z = Math.max(-8.12, walk.pos.z);
+      walk.pos.y = 1.56 + (is2F ? -1.525 : 1.525);
+      if (walk.pos.z > -7.20) {
+        walk.stairLane = walk.pos.x < 0 ? "lower" : "upper";
+      }
+    } else if (walk.stairLane === "upper") {
+      walk.pos.x = Math.max(0.34, Math.min(0.96, walk.pos.x));
+      if (!is2F) {
+        // Climbing up toward 2F
+        if (walk.pos.z < -7.25) {
+          walk.stairLane = "landing";
+          walk.pos.y = 1.56 + 1.525;
+        } else if (walk.pos.z >= -5.60) {
+          switchFloorViaStairs(2);
+          return;
+        } else {
+          walk.pos.y = 1.56 + 1.525 + clamp01((walk.pos.z + 7.20) / 2.25) * 1.525;
+        }
+      } else {
+        if (walk.pos.z > -4.95) {
+          walk.stairLane = null;
+          walk.pos.y = 1.56;
+        } else if (walk.pos.z < -7.25) {
+          walk.stairLane = "landing";
+          walk.pos.y = 1.56 - 1.525;
+        } else {
+          walk.pos.y = 1.56 - clamp01((-4.95 - walk.pos.z) / 2.25) * 1.525;
+        }
+      }
+    }
+  }
 
   let camTween = null;
 
@@ -2231,19 +2710,22 @@
       scene.fog = new THREE.Fog(0xf7dfc9, 26, 68);
       if (skyMesh) skyMesh.visible = true;
       sunLight.intensity = 1.32;
-      hemiLight.intensity = 0.85;
+      hemiLight.intensity = 0.86;
+      rimLight.intensity = 0.34;
     } else if (stage === "hallway") {
       scene.background = new THREE.Color(0xf2e4d7);
-      scene.fog = new THREE.Fog(0xf2e4d7, 9, 20);
+      scene.fog = new THREE.Fog(0xf2e4d7, 10, 24);
       if (skyMesh) skyMesh.visible = false;
-      sunLight.intensity = 0.4;
-      hemiLight.intensity = 0.72;
+      sunLight.intensity = 0.42;
+      hemiLight.intensity = 0.76;
+      rimLight.intensity = 0.24;
     } else {
       scene.background = new THREE.Color(0xf5e8dc);
       scene.fog = new THREE.Fog(0xf5e8dc, 14, 34);
       if (skyMesh) skyMesh.visible = false;
-      sunLight.intensity = 0.96;
-      hemiLight.intensity = 0.95;
+      sunLight.intensity = 0.98;
+      hemiLight.intensity = 0.96;
+      rimLight.intensity = 0.28;
     }
   }
 
@@ -2285,6 +2767,7 @@
     walk.pos.set(0, 1.56, 4.15);
     walk.yaw = 0;
     walk.pitch = -0.02;
+    walk.stairLane = null;
     walk.targetMove = null;
     applyWalkCamera(walk.pos, walk.yaw, walk.pitch);
     syncUI();
@@ -2299,6 +2782,9 @@
     state.selectedItemId = null;
     camTween = null;
     buildRoomStage(room);
+    roomWalk.pos.copy(getRoomSpawnPos(room));
+    resolveRoomCollision(roomWalk.pos, room);
+    roomWalk.targetMove = null;
     setStageVisibility("room");
     applyRoomPresetCamera("corner", true);
     syncUI();
@@ -2308,9 +2794,12 @@
     const room = getRoom();
     if (!room) return;
     if (state.roomViewMode === "inside" && angleKey === "corner") {
-      roomInsideLook.yaw = 0.35;
-      roomInsideLook.pitch = -0.14;
-      applyWalkCamera(new THREE.Vector3(0.45, 1.52, room.depth * 0.26), roomInsideLook.yaw, roomInsideLook.pitch);
+      roomWalk.pos.copy(getRoomSpawnPos(room));
+      resolveRoomCollision(roomWalk.pos, room);
+      roomWalk.targetMove = null;
+      roomInsideLook.yaw = 0.25;
+      roomInsideLook.pitch = -0.12;
+      applyWalkCamera(roomWalk.pos, roomInsideLook.yaw, roomInsideLook.pitch);
       return;
     }
 
@@ -2446,7 +2935,8 @@
     el.btnToggleLabels.classList.toggle("hidden", !inRoom);
     el.btnRoomViewMode.classList.toggle("hidden", !inRoom);
     el.anglePills.classList.toggle("hidden", !inRoom || state.roomViewMode === "inside");
-    el.walkDpad.classList.toggle("hidden", !inHall);
+    const inRoomWalk = inRoom && state.roomViewMode === "inside";
+    el.walkDpad.classList.toggle("hidden", !(inHall || inRoomWalk));
 
     el.btnToggleLabels.textContent = `Labels: ${state.showLabels ? "ON" : "OFF"}`;
     el.btnToggleLabels.classList.toggle("active", state.showLabels);
@@ -2460,7 +2950,7 @@
       el.itemInspector.classList.add("hidden");
     } else if (state.stage === "hallway") {
       el.hudLocationBadge.textContent = `Hallway · ${state.floor}F · ${branch.shortName}`;
-      el.hudHint.textContent = "Drag to look · WASD / Tap floor to walk · Click any door";
+      el.hudHint.textContent = "Drag to look · WASD / Tap floor or stairs · Click door to enter";
       el.btnPrimaryStageAction.textContent = "← Step Outside";
       el.btnPrimaryStageAction.onclick = () => enterOutsideStage();
       el.itemInspector.classList.add("hidden");
@@ -2468,7 +2958,7 @@
       el.hudLocationBadge.textContent = `${room.label} · ${room.width}×${room.depth} m`;
       el.hudHint.textContent = state.roomViewMode === "cutaway"
         ? "Drag 360° (walls auto-drop!) · Tap any item or number pin"
-        : "Drag inside 360° · Tap any item or number pin";
+        : "Drag to look · WASD / D-pad / Tap floor to walk · Tap any item";
       el.btnPrimaryStageAction.textContent = "← Back to Hallway";
       el.btnPrimaryStageAction.onclick = () => enterHallwayStage();
 
@@ -2591,6 +3081,19 @@
         layer.appendChild(b);
         labelPoolNodes.push({ el: b, getPos: () => dp.anchor, id: dp.roomId, margin: 12 });
       });
+      if (hallwayStairHotspot) {
+        const sb = document.createElement("button");
+        sb.type = "button";
+        sb.className = "pin-stairs";
+        sb.textContent = hallwayStairHotspot.label;
+        sb.addEventListener("pointerdown", (e) => e.stopPropagation());
+        sb.addEventListener("click", (e) => {
+          e.stopPropagation();
+          switchFloorViaStairs(hallwayStairHotspot.targetFloor);
+        });
+        layer.appendChild(sb);
+        labelPoolNodes.push({ el: sb, getPos: () => hallwayStairHotspot.pos, id: "stair-pin", margin: 16 });
+      }
     } else if (state.stage === "room" && state.showLabels) {
       roomItemRegistry.forEach((it) => {
         const b = document.createElement("button");
@@ -2632,7 +3135,8 @@
   function swingAndEnterRoom(doorInfo) {
     if (state.busyTransition) return;
     state.busyTransition = true;
-    const openAngle = doorInfo.facing > 0 ? 1.1 : -1.1;
+    // Three.js right-handed +Y rotation: left door (facing +1) rotates -Y rad (-X inward); right door (facing -1) rotates +Y rad (+X inward)
+    const openAngle = doorInfo.facing > 0 ? -1.12 : 1.12;
     let t = 0;
     const step = () => {
       t += 0.08;
@@ -2673,22 +3177,35 @@
         const dp = hallwayDoorPivots.find((x) => x.roomId === rid);
         if (dp) { swingAndEnterRoom(dp); return; }
       }
-      // Tap-to-walk on corridor floor
-      if (hallwayFloorMesh) {
-        const flHits = raycaster.intersectObject(hallwayFloorMesh);
+      // Tap-to-walk on corridor floor OR stair treads / mid-landing
+      if (hallwayWalkableMeshes.length) {
+        const flHits = raycaster.intersectObjects(hallwayWalkableMeshes, false);
         if (flHits.length > 0) {
           const p = flHits[0].point;
-          walk.targetMove = new THREE.Vector3(
-            Math.max(-0.78, Math.min(0.78, p.x)),
-            1.56,
-            Math.max(-4.35, Math.min(4.35, p.z))
-          );
+          let tx = Math.max(-0.92, Math.min(0.92, p.x));
+          const tz = Math.max(-8.0, Math.min(4.35, p.z));
+          if (!walk.stairLane && tz < -4.95) {
+            tx = state.floor === 2 ? Math.max(0.45, Math.min(0.88, tx)) : Math.min(-0.45, Math.max(-0.88, tx));
+          }
+          walk.targetMove = new THREE.Vector3(tx, walk.pos.y, tz);
         }
       }
     } else if (state.stage === "room") {
       const hits = raycaster.intersectObjects(roomInteractiveMeshes, false);
       if (hits.length > 0 && hits[0].object.userData.itemId) {
         selectRoomItem(hits[0].object.userData.itemId, true);
+        return;
+      }
+      // Tap-to-walk on floor when in Inside Eye-Level mode
+      if (state.roomViewMode === "inside" && roomFloorMesh) {
+        const fHits = raycaster.intersectObject(roomFloorMesh);
+        if (fHits.length > 0) {
+          const p = fHits[0].point;
+          const rm = getRoom();
+          const tPos = new THREE.Vector3(p.x, 1.52, p.z);
+          if (rm) resolveRoomCollision(tPos, rm);
+          roomWalk.targetMove = tPos;
+        }
       }
     }
   }
@@ -2730,11 +3247,12 @@
       orbit.theta -= dx * 0.0075;
       orbit.phi = Math.max(0.2, Math.min(1.46, orbit.phi - dy * 0.0065));
     } else if (state.stage === "hallway") {
-      walk.yaw -= dx * 0.0055;
-      walk.pitch = Math.max(-0.55, Math.min(0.55, walk.pitch - dy * 0.0045));
+      // Natural grab/Street-View drag direction: dragging right pulls the scene right (yaw +=)
+      walk.yaw += dx * 0.0055;
+      walk.pitch = Math.max(-0.55, Math.min(0.55, walk.pitch + dy * 0.0045));
     } else if (state.stage === "room" && state.roomViewMode === "inside") {
-      roomInsideLook.yaw -= dx * 0.006;
-      roomInsideLook.pitch = Math.max(-0.7, Math.min(0.65, roomInsideLook.pitch - dy * 0.005));
+      roomInsideLook.yaw += dx * 0.006;
+      roomInsideLook.pitch = Math.max(-0.7, Math.min(0.65, roomInsideLook.pitch + dy * 0.005));
     }
   });
 
@@ -2756,8 +3274,12 @@
     } else if (state.stage === "hallway") {
       const fwd = new THREE.Vector3(-Math.sin(walk.yaw), 0, -Math.cos(walk.yaw));
       walk.pos.addScaledVector(fwd, -e.deltaY * 0.004);
-      walk.pos.x = Math.max(-0.82, Math.min(0.82, walk.pos.x));
-      walk.pos.z = Math.max(-4.35, Math.min(4.35, walk.pos.z));
+      updateHallwayWalkAndStairs();
+    } else if (state.stage === "room" && state.roomViewMode === "inside") {
+      const rm = getRoom();
+      const fwd = new THREE.Vector3(-Math.sin(roomInsideLook.yaw), 0, -Math.cos(roomInsideLook.yaw));
+      roomWalk.pos.addScaledVector(fwd, -e.deltaY * 0.003);
+      if (rm) resolveRoomCollision(roomWalk.pos, rm);
     }
   }, { passive: false });
 
@@ -2766,7 +3288,7 @@
 
   el.walkDpad.querySelectorAll("button").forEach((btn) => {
     const dir = btn.dataset.move;
-    const on = (e) => { e.preventDefault(); dpadState[dir] = true; walk.targetMove = null; };
+    const on = (e) => { e.preventDefault(); dpadState[dir] = true; walk.targetMove = null; roomWalk.targetMove = null; };
     const off = () => { dpadState[dir] = false; };
     btn.addEventListener("pointerdown", on);
     btn.addEventListener("pointerup", off);
@@ -2800,6 +3322,10 @@
           return;
         }
         if (state.stage === "hallway" && state.webglReady) {
+          walk.stairLane = null;
+          walk.pos.set(0, 1.56, 4.15);
+          walk.yaw = 0;
+          walk.targetMove = null;
           buildHallwayStage();
           syncUI();
         } else if (state.stage === "room" && state.webglReady) {
@@ -2933,19 +3459,36 @@
       if (keys.d) { walk.pos.addScaledVector(right, speed * dt); moved = true; }
       if (moved) walk.targetMove = null;
       if (walk.targetMove) {
-        const diff = walk.targetMove.clone().sub(walk.pos);
+        const diff = new THREE.Vector3(walk.targetMove.x - walk.pos.x, 0, walk.targetMove.z - walk.pos.z);
         if (diff.length() < 0.08) walk.targetMove = null;
         else walk.pos.addScaledVector(diff.normalize(), Math.min(diff.length(), speed * 1.15 * dt));
       }
-      walk.pos.x = Math.max(-0.82, Math.min(0.82, walk.pos.x));
-      walk.pos.z = Math.max(-4.35, Math.min(4.35, walk.pos.z));
+      updateHallwayWalkAndStairs();
       applyWalkCamera(walk.pos, walk.yaw, walk.pitch);
     } else if (state.stage === "room") {
       if (state.roomViewMode === "cutaway") {
         applyOrbitCamera();
       } else {
         const rm = getRoom();
-        applyWalkCamera(new THREE.Vector3(0.35, 1.52, rm ? rm.depth * 0.22 : 0.7), roomInsideLook.yaw, roomInsideLook.pitch);
+        const rSpeed = 1.9;
+        const turnSpeed = 1.9;
+        if (dpadState.left || keys.arrowleft) roomInsideLook.yaw += turnSpeed * dt;
+        if (dpadState.right || keys.arrowright) roomInsideLook.yaw -= turnSpeed * dt;
+        const fwd = new THREE.Vector3(-Math.sin(roomInsideLook.yaw), 0, -Math.cos(roomInsideLook.yaw));
+        const right = new THREE.Vector3(Math.cos(roomInsideLook.yaw), 0, -Math.sin(roomInsideLook.yaw));
+        let moved = false;
+        if (keys.w || keys.arrowup || dpadState.fwd) { roomWalk.pos.addScaledVector(fwd, rSpeed * dt); moved = true; }
+        if (keys.s || keys.arrowdown || dpadState.back) { roomWalk.pos.addScaledVector(fwd, -rSpeed * dt); moved = true; }
+        if (keys.a) { roomWalk.pos.addScaledVector(right, -rSpeed * dt); moved = true; }
+        if (keys.d) { roomWalk.pos.addScaledVector(right, rSpeed * dt); moved = true; }
+        if (moved) roomWalk.targetMove = null;
+        if (roomWalk.targetMove) {
+          const diff = new THREE.Vector3(roomWalk.targetMove.x - roomWalk.pos.x, 0, roomWalk.targetMove.z - roomWalk.pos.z);
+          if (diff.length() < 0.06) roomWalk.targetMove = null;
+          else roomWalk.pos.addScaledVector(diff.normalize(), Math.min(diff.length(), rSpeed * dt));
+        }
+        if (rm) resolveRoomCollision(roomWalk.pos, rm);
+        applyWalkCamera(roomWalk.pos, roomInsideLook.yaw, roomInsideLook.pitch);
       }
     }
 

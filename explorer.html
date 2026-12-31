@@ -55,6 +55,7 @@
           <button type="button" id="btnMode3D" class="active">3D Tour</button>
           <button type="button" id="btnMode2D">2D Plan</button>
         </div>
+        <a class="btn btn-outline btn-sm" href="index.html" title="Return to main website">← Main Site</a>
       </div>
     </div>
 
@@ -63,6 +64,9 @@
       <div class="viewport-card" id="viewportCard">
         <canvas id="glCanvas" aria-label="Interactive 3D Kost Explorer"></canvas>
         <div class="labels-layer" id="labelsLayer"></div>
+
+        <!-- Subtle stair / transition toast -->
+        <div class="stage-toast hidden" id="stageToast" role="status" aria-live="polite"></div>
 
         <!-- Top-Left HUD -->
         <div class="hud-top-left">
@@ -182,6 +186,6 @@
   <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
   <script src="data.js"></script>
   <script src="site.js"></script>
-  <script src="explorer.js"></script>
+  <script src="explorer.js?v=4"></script>
 </body>
 </html>

@@ -9,6 +9,7 @@ window.E3Z_DATA = {
     name: "E3Z Kost Tebet",
     shortName: "E3Z",
     tagline: "Warm minimalist male boarding houses in Tebet Barat, Jakarta Selatan",
+    customDomain: "e3zkostebet.com",
     sampleNotice:
       "Note: Room dimensions, floor assignments, and live availability shown below are sample templates — please confirm current openings and final rates with the owner on WhatsApp.",
     owner: {
@@ -16,6 +17,8 @@ window.E3Z_DATA = {
       role: "Owner & Property Manager",
       initials: "AN",
       bio: "Managing two clean, well-kept male kost residences in the heart of Tebet Barat. Dedicated to fast communication, well-maintained facilities, and comfortable living spaces for students and young professionals.",
+      foundedYear: null, // Set 4-digit founding year (e.g., 2021) to auto-display years of management
+      tenureLabelFallback: "Direct owner-managed",
       responseHours: "08:00 – 21:00 WIB (Daily)",
       whatsappDisplay: "0895-2786-2779",
       whatsappNumber: "6289527862779",
@@ -53,7 +56,7 @@ window.E3Z_DATA = {
     },
     {
       q: "How do I use the 3D Explorer?",
-      a: "Start outside on the street view, click 'Enter Building' to walk through the front gate into the hallway, walk around with drag/WASD/tap-to-walk, and click any room door to enter a full 360° cutaway view with clickable item labels explaining each piece of furniture."
+      a: "Start outside on the street view, click 'Enter Building' to walk into the hallway, climb the U-turn staircase between 1F and 2F (or use the floor buttons), click any room door to swing it open inward, and explore each room in 360° Cutaway or walkable Inside Eye-Level mode with collision detection and clickable furniture labels."
     },
     {
       q: "How can I schedule a direct viewing?",

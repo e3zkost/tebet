@@ -180,6 +180,20 @@
     });
   }
 
+  // Owner tenure hydration (auto-calculates from foundedYear in data.js when set)
+  const owner = DATA.brand.owner || {};
+  const nowYear = new Date().getFullYear();
+  let tenureText = owner.tenureLabelFallback || "Direct owner-managed";
+  if (Number.isInteger(owner.foundedYear) && owner.foundedYear >= 1980 && owner.foundedYear <= nowYear) {
+    const yrs = nowYear - owner.foundedYear;
+    tenureText = yrs > 0
+      ? `Established ${owner.foundedYear} · ${yrs} ${yrs === 1 ? "year" : "years"} managing E3Z`
+      : `Established ${owner.foundedYear}`;
+  }
+  document.querySelectorAll("[data-owner-tenure]").forEach((el) => {
+    el.textContent = tenureText;
+  });
+
   // Dynamic footer year
   const yr = document.getElementById("year");
   if (yr) yr.textContent = String(new Date().getFullYear());
