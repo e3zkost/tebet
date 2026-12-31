@@ -3,97 +3,77 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Owner &amp; Contact — E3Z Kost Tebet</title>
+  <title>Owner &amp; Direct Inquiry — E3Z Kost Tebet</title>
+  <meta name="description" content="Connect directly with Annisa Nur, owner and manager of E3Z Kost Tebet, via WhatsApp for live availability, surveys, and bookings." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="styles.css" />
 </head>
-<body>
-  <header class="site-header">
-    <div class="container nav-inner">
-      <a class="brand" href="index.html">
-        <span class="brand-mark">E3Z</span>
-        <span class="brand-text">
-          Kost Tebet
-          <span>Jakarta Selatan</span>
-        </span>
-      </a>
-      <button class="menu-toggle" type="button" aria-label="Toggle navigation" aria-expanded="false">☰</button>
-      <nav class="nav-links" aria-label="Primary navigation">
-          <a href="index.html" class="">Home</a>
-          <a href="profile.html" class="">Profile</a>
-          <a href="owner.html" class="active">Owner</a>
-          <a href="locations.html" class="">Locations</a>
-          <a href="explorer.html" class="nav-cta">3D Explore</a>
-      </nav>
-    </div>
-  </header>
+<body data-page="owner">
+  <header id="site-header"></header>
 
-  <main class="section">
-    <div class="container">
-      <div class="card card-flat owner-hero">
-        <div class="owner-avatar" aria-hidden="true">AN</div>
-        <div>
-          <span class="eyebrow">Direct Owner Contact</span>
-          <h1 style="margin-top:12px;font-size:clamp(1.9rem,3.6vw,2.6rem);">Annisa Nur</h1>
-          <p style="margin:6px 0 0;color:var(--terracotta);font-weight:700;">Owner &amp; Property Manager — E3Z Kost Tebet</p>
-          <p class="lead" style="margin-top:12px;">
-            Reach out directly for live room availability, deposit details, electricity policy, or to schedule an in-person tour at either Tebet Barat branch.
-          </p>
-          <div class="hero-actions" style="margin-top:20px;">
-            <a class="btn btn-accent" data-wa-link data-wa-msg="Hi Annisa, I'd like to check room availability and schedule a viewing at E3Z Kost Tebet." href="#">WhatsApp · 0895-2786-2779</a>
-            <a class="btn btn-outline" data-ig-link href="#">Instagram · @kost_putra_e3z_tebet</a>
-          </div>
-          <p style="margin:14px 0 0;font-size:0.84rem;color:var(--ink-muted);">Typical reply hours: 08:00 – 21:00 WIB (Daily)</p>
-        </div>
+  <main>
+    <section class="page-banner">
+      <div class="container">
+        <span class="eyebrow">Direct Management</span>
+        <h1 style="margin-top:0.6rem;">Speak straight with the owner</h1>
+        <p>No middlemen or listing commissions. Prepare your room inquiry below and launch a prefilled WhatsApp chat directly with Annisa Nur.</p>
       </div>
+    </section>
 
-      <div class="grid-3" style="margin-top:28px;">
-        <div class="card card-flat">
-          <div class="icon-box">1</div>
-          <h3>Pick Your Room Online</h3>
-          <p style="margin:6px 0 0;color:var(--ink-soft);font-size:0.9rem;">Walk through both branches in the <a href="explorer.html" style="color:var(--terracotta);font-weight:700;">3D Explorer</a> to check room layout and included furniture.</p>
-        </div>
-        <div class="card card-flat">
-          <div class="icon-box">2</div>
-          <h3>Message on WhatsApp</h3>
-          <p style="margin:6px 0 0;color:var(--ink-soft);font-size:0.9rem;">Send your chosen branch, room code (e.g., 101 or E201), and target move-in date to confirm real-time availability.</p>
-        </div>
-        <div class="card card-flat">
-          <div class="icon-box">3</div>
-          <h3>Visit &amp; Move In</h3>
-          <p style="margin:6px 0 0;color:var(--ink-soft);font-size:0.9rem;">Inspect the room in person, finalize agreement terms, and receive your gate &amp; room keys.</p>
-        </div>
+    <section class="section">
+      <div class="container owner-layout">
+        <article class="card reveal" id="owner-profile-card"></article>
+
+        <article class="card reveal">
+          <h2 style="font-size:1.55rem;margin-bottom:0.35rem;">Send a WhatsApp Inquiry</h2>
+          <p style="font-size:0.9rem;margin-bottom:1.25rem;">Pick your preferred branch, room, and target move-in date to generate a clean message ready to send.</p>
+          <form id="owner-inquiry-form" class="form-grid">
+            <div class="form-group">
+              <label for="inq-name">Your Name</label>
+              <input id="inq-name" type="text" class="form-control" placeholder="e.g. Bima Pratama" required />
+            </div>
+            <div class="form-group">
+              <label for="inq-movein">Target Move-In Date</label>
+              <input id="inq-movein" type="date" class="form-control" />
+            </div>
+            <div class="form-group">
+              <label for="inq-branch">Branch</label>
+              <select id="inq-branch" class="form-control"></select>
+            </div>
+            <div class="form-group">
+              <label for="inq-duration">Stay Duration</label>
+              <select id="inq-duration" class="form-control">
+                <option value="1 bulan">1 Month</option>
+                <option value="3 bulan">3 Months</option>
+                <option value="6 bulan" selected>6 Months</option>
+                <option value="12 bulan">12 Months</option>
+              </select>
+            </div>
+            <div class="form-group full">
+              <label for="inq-room">Preferred Room</label>
+              <select id="inq-room" class="form-control"></select>
+            </div>
+            <div class="form-group full">
+              <label for="inq-notes">Additional Notes (Optional)</label>
+              <textarea id="inq-notes" class="form-control" placeholder="e.g. Bringing a motorcycle, would like to schedule a survey Saturday afternoon"></textarea>
+            </div>
+            <div class="form-group full">
+              <label>Message Preview</label>
+              <pre id="inq-preview" style="margin:0;white-space:pre-wrap;font-family:var(--font-body);font-size:0.84rem;background:var(--peach-tint);border:1px solid var(--border);border-radius:12px;padding:0.85rem;color:var(--ink-soft);"></pre>
+            </div>
+            <div class="form-group full" style="flex-direction:row;flex-wrap:wrap;gap:0.65rem;">
+              <button type="submit" class="btn btn-primary btn-lg">Open in WhatsApp</button>
+              <button type="button" class="btn btn-outline btn-lg" id="inq-copy-msg">Copy Message</button>
+            </div>
+          </form>
+        </article>
       </div>
-
-      <section class="section-tight" style="margin-top:26px;">
-        <div class="section-head">
-          <div>
-            <span class="eyebrow">Questions</span>
-            <h2 style="margin-top:10px;">Frequently Asked Questions</h2>
-          </div>
-        </div>
-        <div class="faq-list" id="faqList"></div>
-      </section>
-    </div>
+    </section>
   </main>
 
-  <footer class="site-footer">
-    <div class="container footer-grid">
-      <div>
-        <strong style="color:var(--ink);font-size:1rem;">E3Z Kost Tebet</strong>
-        <p style="margin:6px 0 0;max-width:42ch;">Two male boarding house branches in Tebet Barat, Jakarta Selatan. Managed by Annisa Nur · WhatsApp 0895-2786-2779 · Instagram @kost_putra_e3z_tebet.</p>
-      </div>
-      <div class="footer-links">
-        <a href="index.html">Home</a>
-        <a href="profile.html">Profile</a>
-        <a href="owner.html">Owner</a>
-        <a href="locations.html">Locations</a>
-        <a href="explorer.html">3D Explorer</a>
-      </div>
-      <div style="width:100%;font-size:0.78rem;color:var(--ink-muted);border-top:1px solid var(--border);padding-top:14px;">
-        © <span id="year">2026</span> E3Z Kost Tebet. Sample prices &amp; availability in <code>data.js</code> should be confirmed with the owner.
-      </div>
-    </div>
-  </footer>
+  <footer id="site-footer"></footer>
   <script src="data.js"></script>
   <script src="site.js"></script>
 </body>
