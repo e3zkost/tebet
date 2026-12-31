@@ -3,69 +3,131 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>About E3Z Kost Tebet — Facilities &amp; Rules</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <title>Profile &amp; House Rules — E3Z Kost Tebet</title>
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
-  <div class="bg-blobs" aria-hidden="true">
-    <div class="bg-blob b1"></div><div class="bg-blob b2"></div><div class="bg-blob b3"></div>
-  </div>
-  <header class="topbar">
-    <div class="topbar-inner">
+  <header class="site-header">
+    <div class="container nav-inner">
       <a class="brand" href="index.html">
-        <span class="brand-mark"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="m3 10 9-7 9 7v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M9 22V12h6v10"/></svg></span>
-        <span>E3Z Kost<small>Tebet Barat</small></span>
+        <span class="brand-mark">E3Z</span>
+        <span class="brand-text">
+          Kost Tebet
+          <span>Jakarta Selatan</span>
+        </span>
       </a>
-      <nav class="nav-links" id="main-nav-links" aria-label="Main navigation">
-        <a class="nav-link" href="index.html" data-i18n="nav_tour">Guided Tour</a>
-        <a class="nav-link active" href="profile.html" data-i18n="nav_about">About Kost</a>
-        <a class="nav-link" href="owner.html" data-i18n="nav_owner">Owner</a>
-        <a class="nav-link" href="locations.html" data-i18n="nav_locations">Locations</a>
-        <a class="nav-link" href="explorer.html?from=profile" data-i18n="nav_3d">3D Explorer</a>
+      <button class="menu-toggle" type="button" aria-label="Toggle navigation" aria-expanded="false">☰</button>
+      <nav class="nav-links" aria-label="Primary navigation">
+          <a href="index.html" class="">Home</a>
+          <a href="profile.html" class="active">Profile</a>
+          <a href="owner.html" class="">Owner</a>
+          <a href="locations.html" class="">Locations</a>
+          <a href="explorer.html" class="nav-cta">3D Explore</a>
       </nav>
-      <div class="topbar-actions">
-        <div class="lang-toggle" role="group" aria-label="Language">
-          <button type="button" class="lang-btn active" data-lang="en">EN</button>
-          <button type="button" class="lang-btn" data-lang="id">ID</button>
-        </div>
-        <button type="button" class="menu-btn" id="mobile-menu-btn" aria-label="Toggle menu">☰</button>
-      </div>
     </div>
   </header>
-  <main class="container">
-    <section class="card" style="background:linear-gradient(145deg,#FFFFFF,#FFF0E3);padding:clamp(26px,4vw,46px);margin-bottom:24px;">
-      <span class="eyebrow">🏡 E3Z Kost Tebet</span>
-      <h1 class="display-title" style="max-width:18ch;">Safe, cozy &amp; close to everything in Tebet</h1>
+
+  <main class="section">
+    <div class="container">
+      <span class="eyebrow">About E3Z</span>
+      <h1 style="margin-top:14px;">Minimalist, clean, and built for everyday focus.</h1>
       <p class="lead">
-        Whether you're studying at Universitas Sahid or working around Kuningan &amp; Sudirman, our two quiet residential branches give you reliable WiFi, 24-hour access, and peace of mind.
+        E3Z Kost Tebet offers two male-only boarding house branches located inside quiet residential lanes of Tebet Barat, Jakarta Selatan. Whether you need a compact budget-friendly room or a spacious en-suite with a private fitness studio downstairs, both buildings share the same calm design language and straightforward house standards.
       </p>
-      <div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:20px;">
-        <a class="btn btn-primary" href="explorer.html?from=profile">🧊 <span data-i18n="nav_3d">3D Explorer</span></a>
-        <a class="btn btn-soft" href="index.html?step=4">← <span data-i18n="nav_tour">Guided Tour</span></a>
+
+      <div class="grid-3" style="margin-top:34px;">
+        <div class="card card-flat">
+          <div class="icon-box">🌿</div>
+          <h3>Calm Atmosphere</h3>
+          <p style="margin:8px 0 0;color:var(--ink-soft);font-size:0.92rem;">Tucked away from main-road traffic while staying minutes from Tebet cafes, minimarkets, offices, and commuter routes.</p>
+        </div>
+        <div class="card card-flat">
+          <div class="icon-box">🧰</div>
+          <h3>Transparent Room Layouts</h3>
+          <p style="margin:8px 0 0;color:var(--ink-soft);font-size:0.92rem;">Inspect Tipe A Standard (2.0 × 2.3 m &amp; 2.5 × 2.5 m), Exclusive Suites (3.2 × 3.2 m &amp; 3.5 × 3.2 m), and the 1F Gym right in your browser.</p>
+        </div>
+        <div class="card card-flat">
+          <div class="icon-box">🤝</div>
+          <h3>Direct Owner Management</h3>
+          <p style="margin:8px 0 0;color:var(--ink-soft);font-size:0.92rem;">Communicate directly with owner Annisa Nur via WhatsApp — no broker fees or slow handoffs.</p>
+        </div>
       </div>
-    </section>
 
-    <div class="grid-2" id="profile-branches" style="margin-bottom:28px;"></div>
+      <div class="section-tight" style="margin-top:24px;">
+        <div class="section-head">
+          <div>
+            <span class="eyebrow">House Rules</span>
+            <h2 style="margin-top:10px;">Guidelines for comfortable shared living</h2>
+          </div>
+        </div>
+        <div class="grid-3" id="rulesGrid"></div>
+      </div>
 
-    <section class="card" style="margin-bottom:28px;">
-      <span class="eyebrow">📋 House Rules</span>
-      <h2 class="section-title">Simple rules that keep everyone comfortable</h2>
-      <div class="pill-row" id="house-rules-list" style="margin-top:14px;"></div>
-    </section>
-
-    <section>
-      <span class="eyebrow">📍 Neighborhood</span>
-      <h2 class="section-title">Nearby landmarks &amp; daily essentials</h2>
-      <div class="grid-3" id="profile-landmarks" style="margin-top:14px;"></div>
-    </section>
+      <div class="card card-flat" style="margin-top:26px;">
+        <h3 style="margin-bottom:14px;">Quick Comparison: E3Z 2.0 vs. E3Z Eksklusif</h3>
+        <div class="table-wrap">
+          <table class="compare">
+            <thead>
+              <tr>
+                <th>Feature</th>
+                <th>Kost Putra E3Z 2.0 (Branch 1)</th>
+                <th>E3Z Eksklusif &amp; Gym (Branch 2)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Address</strong></td>
+                <td>Jl. Tebet Barat Dalam I A No.2a</td>
+                <td>Jl. Tebet Bar. Dalam I i No.21</td>
+              </tr>
+              <tr>
+                <td><strong>Starting Rate</strong></td>
+                <td>Rp 1.100.000 / month</td>
+                <td>Rp 2.200.000 / month</td>
+              </tr>
+              <tr>
+                <td><strong>Room Sizes (Sample)</strong></td>
+                <td>2.0 × 2.3 m &amp; 2.5 × 2.5 m</td>
+                <td>3.2 × 3.2 m &amp; 3.5 × 3.2 m</td>
+              </tr>
+              <tr>
+                <td><strong>Bathroom</strong></td>
+                <td>Clean Shared Bath</td>
+                <td>Private En-Suite Glass Shower</td>
+              </tr>
+              <tr>
+                <td><strong>Private Fitness Studio</strong></td>
+                <td>—</td>
+                <td>✓ On 1st Floor (Residents Only)</td>
+              </tr>
+              <tr>
+                <td><strong>WiFi, Parking, Laundry &amp; 24h Security</strong></td>
+                <td>✓ Included</td>
+                <td>✓ Included</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
   </main>
+
   <footer class="site-footer">
-    <div class="footer-inner">
-      <span><strong>E3Z Kost Tebet</strong> · Tebet Barat, Jakarta Selatan</span>
-      <span data-i18n="footer_note">Made with warm vibes for E3Z Kost Tebet · Edit prices &amp; room statuses anytime in data.js</span>
+    <div class="container footer-grid">
+      <div>
+        <strong style="color:var(--ink);font-size:1rem;">E3Z Kost Tebet</strong>
+        <p style="margin:6px 0 0;max-width:42ch;">Two male boarding house branches in Tebet Barat, Jakarta Selatan. Managed by Annisa Nur · WhatsApp 0895-2786-2779 · Instagram @kost_putra_e3z_tebet.</p>
+      </div>
+      <div class="footer-links">
+        <a href="index.html">Home</a>
+        <a href="profile.html">Profile</a>
+        <a href="owner.html">Owner</a>
+        <a href="locations.html">Locations</a>
+        <a href="explorer.html">3D Explorer</a>
+      </div>
+      <div style="width:100%;font-size:0.78rem;color:var(--ink-muted);border-top:1px solid var(--border);padding-top:14px;">
+        © <span id="year">2026</span> E3Z Kost Tebet. Sample prices &amp; availability in <code>data.js</code> should be confirmed with the owner.
+      </div>
     </div>
   </footer>
   <script src="data.js"></script>

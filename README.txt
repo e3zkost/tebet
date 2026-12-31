@@ -1,63 +1,55 @@
-=====================================================================
-E3Z KOST TEBET — WEBSITE PACKAGE (10 FILES)
-=====================================================================
+E3Z KOST TEBET — STATIC WEBSITE PACKAGE (10 FILES)
+==================================================
 
-Included files (upload ALL 10 directly to the root of your repo):
-  1. index.html      -> Interactive 5-slide guided welcome journey:
-                        (1) Time-aware greeting + vibe picker
-                        (2) Slide to explore E3Z Kost branches
-                        (3) Meet the owner (Annisa Nur)
-                        (4) Interactive room types & filters + modal
-                        (5) 3D walkthrough launch portal
-  2. profile.html    -> Normal website: About E3Z Kost, facilities, rules
-  3. owner.html      -> Normal website: Owner profile, FAQ, WhatsApp builder
-  4. locations.html  -> Normal website: Addresses, Google Maps & comparison table
-  5. explorer.html   -> Full interactive 3D Explorer (Three.js r188) + 2D floor plan
-                        Includes persistent "← Back to Website" buttons
-  6. styles.css      -> Pastel orange minimalist joyful design system
-  7. data.js         -> EDIT ALL PRICES, ROOMS, STATUS, PHONE & LINKS HERE
-  8. site.js         -> Shared navigation, EN/ID language switch, slide deck & UI
-  9. explorer.js     -> Interactive 3D building engine + synced 2D SVG floor plan
- 10. README.txt      -> This deployment & editing guide
+Included Files (place all 10 files at the root of your repository):
+1.  index.html      — Home page (hero, branch cards, facilities, CTA)
+2.  profile.html    — About E3Z, house rules, branch comparison table
+3.  owner.html      — Owner profile (Annisa Nur), WhatsApp, Instagram, FAQ
+4.  locations.html  — Both Tebet Barat branches, Maps links, room links
+5.  explorer.html   — Interactive 3-Stage 3D Explorer & 2D SVG Floor Plan
+6.  styles.css      — Shared pastel-orange soft minimalist design system
+7.  data.js         — CENTRAL CONFIG (edit prices, rooms, rules, owner here)
+8.  site.js         — Shared nav, FAQ accordion, WhatsApp links, hydration
+9.  explorer.js     — Three.js 3D scenes (Outside -> Hallway -> 360° Room) + 2D Plan
+10. README.txt      — This setup & deployment guide
 
----------------------------------------------------------------------
-HOW TO PUBLISH WITHOUT YOUR PERSONAL NAME IN THE URL (FREE!)
----------------------------------------------------------------------
-Option A — GitHub Organization (recommended for .github.io)
-  1. Sign in to GitHub (or your partners' new account) and click "+"
-     -> "New organization" -> choose the Free plan.
-  2. Name the organization e.g.  e3zkostebet
-  3. Create a PUBLIC repository named:  e3zkostebet.github.io
-  4. Upload all 10 files (extracted from the ZIP, NOT the ZIP itself)
-     into the root of that repository.
-  5. Go to Settings -> Pages -> Source: "Deploy from a branch"
-     -> Branch: main / (root) -> Save.
-  6. Live address: https://e3zkostebet.github.io
+What's Upgraded in the 3D Explorer:
+- Sculpted, non-boxy geometry: beveled rounded furniture, curved tubular
+  chair frames, scooter handlebars, squat rack bars, turned lamps, ceramic
+  vases, rolled yoga mat, pillows, bolsters, tufted headboard, roster
+  breeze-block screen, teak wood louvers, and procedural wood/tile/linen/
+  asphalt/rubber/artwork canvas textures with soft shadows.
+- 3-Stage Seamless Journey:
+  1) Outside (Street View): Golden-hour Tebet street with trees, carport,
+     2 sculpted scooters, open slatted gate, glowing sign, and "Enter Building".
+  2) Inside Hallway: First-person walkthrough with drag-to-look, WASD/Arrows,
+     tap-to-walk on the floor, mobile D-pad, water dispenser nook, 1F/2F
+     switcher, and clickable room doors with availability dots.
+  3) Room 360° View: Smart 360° Cutaway (outer walls automatically drop to
+     a clean sill when between camera and room center) + Inside Eye-Level
+     mode, quick camera pills, floating numbered labels (Labels ON/OFF),
+     direct clicking on any 3D object, and an Item Details Card explaining
+     what every piece of furniture/gym equipment is for (with Prev/Next tour).
+- Built-in 2D SVG Floor Plan toggle (and automatic fallback if WebGL or CDN
+  is unavailable).
 
-Option B — Netlify (fastest drag-and-drop or GitHub sync)
-  - Connect your GitHub repo on netlify.com and rename your site to
-    e3zkostebet -> https://e3zkostebet.netlify.app
+How to Update Prices, Rooms & Owner Info:
+- Open `data.js` in any text editor (or directly on GitHub).
+- Update `brand.owner` for contact details, or `branches[i].rooms` for
+  status ("available" / "occupied" / "facility"), price, width, depth,
+  and summary text.
+- Note: Sample prices, room dimensions, and availability should be confirmed
+  with the owner before publishing.
 
-Option C — Cloudflare Pages
-  - Connect your GitHub repo on pages.cloudflare.com and pick project
-    name e3zkostebet -> https://e3zkostebet.pages.dev
+How to Deploy to GitHub Pages (No package.json / No Build Step Needed):
+1. Upload all 10 files directly to the root folder of your repository
+   (e.g., `e3zkost/tebet`).
+2. Make sure `index.html` is at the top level (not inside a nested subfolder).
+3. Go to Settings -> Pages in your GitHub repository.
+4. Under Build and deployment -> Source, select "Deploy from a branch".
+5. Choose branch `main` and folder `/(root)`, then click Save.
+6. Wait 1–2 minutes and refresh Settings -> Pages to open your live link!
 
----------------------------------------------------------------------
-IMPORTANT NOTE ABOUT 3D EXPLORER
----------------------------------------------------------------------
-Because explorer.html uses modern ES Modules (Three.js 0.188.0 via CDN),
-opening explorer.html by double-clicking it offline (file://) may be
-blocked by browser CORS security. Once uploaded to GitHub Pages, Netlify,
-Cloudflare Pages, or served via a local server (e.g. `python -m http.server`),
-the full 3D WebGL view loads automatically. The interactive 2D floor plan
-works everywhere!
-
----------------------------------------------------------------------
-BEFORE SHARING PUBLICLY
----------------------------------------------------------------------
-Open data.js in any text editor and double-check:
-  - Room status values ("available", "limited", "full")
-  - Room prices marked with isSample: true (especially A+ AC and Exclusive rooms)
-  - WhatsApp number (currently 0895-2786-2779 -> 6289527862779)
-  - Google Maps links and branch addresses
-=====================================================================
+Alternative Free Hosts:
+- Netlify Drop: drag the extracted folder onto app.netlify.com/drop
+- Cloudflare Pages: upload the folder directly in Direct Upload mode

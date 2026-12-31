@@ -3,293 +3,198 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>E3Z Kost Tebet — Welcome Home</title>
-  <meta name="description" content="Cozy, safe & strategic men's boarding houses (Kost Putra) in Tebet Barat, Jakarta Selatan. Interactive room tour and 3D walkthrough." />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <title>E3Z Kost Tebet — Soft Minimalist Male Kost in Jakarta Selatan</title>
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
-  <div class="bg-blobs" aria-hidden="true">
-    <div class="bg-blob b1"></div><div class="bg-blob b2"></div><div class="bg-blob b3"></div>
-  </div>
-
-  <header class="topbar">
-    <div class="topbar-inner">
+  <header class="site-header">
+    <div class="container nav-inner">
       <a class="brand" href="index.html">
-        <span class="brand-mark"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="m3 10 9-7 9 7v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M9 22V12h6v10"/></svg></span>
-        <span>E3Z Kost<small>Tebet Barat</small></span>
+        <span class="brand-mark">E3Z</span>
+        <span class="brand-text">
+          Kost Tebet
+          <span>Jakarta Selatan</span>
+        </span>
       </a>
-      <div class="topbar-actions">
-        <div class="lang-toggle" role="group" aria-label="Language">
-          <button type="button" class="lang-btn active" data-lang="en">EN</button>
-          <button type="button" class="lang-btn" data-lang="id">ID</button>
-        </div>
-        <div class="dropdown">
-          <button type="button" class="btn btn-soft btn-sm" data-dropdown-btn>
-            <span data-i18n="classic_menu">Normal Website</span> ▾
-          </button>
-          <div class="dropdown-menu" role="menu">
-            <a href="profile.html">🏡 <span data-i18n="nav_about">About Kost</span></a>
-            <a href="owner.html">👋 <span data-i18n="nav_owner">Owner</span></a>
-            <a href="locations.html">📍 <span data-i18n="nav_locations">Locations</span></a>
-            <a href="explorer.html?from=index">🧊 <span data-i18n="nav_3d">3D Explorer</span></a>
-          </div>
-        </div>
-      </div>
+      <button class="menu-toggle" type="button" aria-label="Toggle navigation" aria-expanded="false">☰</button>
+      <nav class="nav-links" aria-label="Primary navigation">
+          <a href="index.html" class="active">Home</a>
+          <a href="profile.html" class="">Profile</a>
+          <a href="owner.html" class="">Owner</a>
+          <a href="locations.html" class="">Locations</a>
+          <a href="explorer.html" class="nav-cta">3D Explore</a>
+      </nav>
     </div>
   </header>
 
-  <main class="deck-shell">
-    <!-- Top clickable step indicator -->
-    <nav class="step-bar" aria-label="Guided tour steps">
-      <button type="button" class="step-pill active" data-goto="0">
-        <span class="step-num">1</span><span class="step-label" data-i18n="step_1">Hi!</span>
-      </button>
-      <button type="button" class="step-pill" data-goto="1">
-        <span class="step-num">2</span><span class="step-label" data-i18n="step_2">Kost</span>
-      </button>
-      <button type="button" class="step-pill" data-goto="2">
-        <span class="step-num">3</span><span class="step-label" data-i18n="step_3">Owner</span>
-      </button>
-      <button type="button" class="step-pill" data-goto="3">
-        <span class="step-num">4</span><span class="step-label" data-i18n="step_4">Rooms</span>
-      </button>
-      <button type="button" class="step-pill" data-goto="4">
-        <span class="step-num">5</span><span class="step-label" data-i18n="step_5">3D</span>
-      </button>
-    </nav>
-
-    <div class="slides-viewport">
-      <div class="slides-track" id="slides-track">
-
-        <!-- SLIDE 1: JOYFUL GREETING -->
-        <section class="slide-panel is-active" aria-label="Welcome Greeting">
-          <div class="hero-card">
-            <div>
-              <div class="greeting-badge">
-                <span data-greeting>Good morning! ☀️</span>
-              </div>
-              <h1 class="display-title">
-                <span data-i18n="hero_title_1">Welcome home to</span><br />
-                <span class="highlight">E3Z Kost Tebet</span>
-              </h1>
-              <p class="lead" data-i18n="hero_sub">
-                A warm, safe, and happy place to stay in Tebet Barat, Jakarta Selatan. Slide through to meet us, pick your dream room, and walk through in 3D!
-              </p>
-
-              <div class="pill-row" style="margin-top:18px;">
-                <span class="pill pill-sage">🛡️ 24H Security</span>
-                <span class="pill pill-sun">✨ Flood-Free</span>
-                <span class="pill pill-sky">📶 High-Speed WiFi</span>
-                <span class="pill pill-orange">🏋️ Private Gym Branch</span>
-              </div>
-
-              <div class="vibe-picker">
-                <span class="vibe-label" data-i18n="vibe_prompt">Quick vibe check — what are you looking for?</span>
-                <div class="vibe-chips">
-                  <button type="button" class="vibe-chip selected" data-vibe="all" data-i18n="vibe_all">Just Exploring</button>
-                  <button type="button" class="vibe-chip" data-vibe="budget" data-i18n="vibe_budget">Cozy &amp; Budget</button>
-                  <button type="button" class="vibe-chip" data-vibe="ac" data-i18n="vibe_ac">With AC</button>
-                  <button type="button" class="vibe-chip" data-vibe="gym" data-i18n="vibe_gym">Private Gym Access</button>
-                </div>
-                <p id="vibe-feedback" style="font-size:0.8rem;color:var(--orange-600);font-weight:700;margin:10px 0 0;"></p>
-              </div>
-
-              <div style="display:flex;flex-wrap:wrap;gap:12px;margin-top:24px;">
-                <button type="button" class="btn btn-primary btn-lg" data-goto="1">
-                  <span data-i18n="hero_cta">Slide to Explore</span> →
-                </button>
-                <a class="btn btn-soft btn-lg" href="explorer.html?from=index">
-                  🧊 <span data-i18n="hero_jump_3d">Jump to 3D</span>
-                </a>
-              </div>
+  <main>
+    <section class="hero">
+      <div class="container hero-grid">
+        <div>
+          <span class="eyebrow">Tebet Barat · Jakarta Selatan</span>
+          <h1 style="margin-top:16px;">A calm, warm place to call home in Tebet.</h1>
+          <p class="lead">
+            Explore both <strong>E3Z Kost Tebet</strong> branches before you visit — start from the outside street view, step inside the hallway, and inspect every room in 360° with labeled furniture details.
+          </p>
+          <div class="hero-actions">
+            <a class="btn btn-accent" href="explorer.html">Launch 3D Explorer →</a>
+            <a class="btn btn-primary" data-wa-link data-wa-msg="Hi Annisa, I would like to ask about available rooms at E3Z Kost Tebet." href="#">Chat on WhatsApp</a>
+            <a class="btn btn-outline" href="locations.html">Compare Branches</a>
+          </div>
+          <div class="hero-stats">
+            <div class="stat-pill">
+              <strong>2</strong>
+              <span>Tebet Barat branches</span>
             </div>
-
-            <div class="hero-visual">
-              <div class="floating-stat s1">
-                <span style="font-size:1.3rem;">📍</span>
-                <div>Behind McD Tebet<span>Tebet Barat, Jaksel</span></div>
-              </div>
-
-              <!-- Cozy sunlit pastel house SVG illustration -->
-              <svg class="house-float" viewBox="0 0 380 330" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Cozy E3Z Kost sunlit illustration">
-                <circle cx="290" cy="70" r="44" fill="#FFD166" opacity="0.9"/>
-                <circle cx="290" cy="70" r="62" fill="#FFD166" opacity="0.24"/>
-                <ellipse cx="190" cy="292" rx="145" ry="20" fill="#E8CFB8" opacity="0.65"/>
-                <!-- Trees -->
-                <rect x="52" y="218" width="12" height="58" rx="6" fill="#A6744F"/>
-                <circle cx="58" cy="198" r="34" fill="#70B984"/>
-                <circle cx="76" cy="212" r="22" fill="#5CA872"/>
-                <rect x="316" y="226" width="12" height="50" rx="6" fill="#A6744F"/>
-                <circle cx="322" cy="208" r="28" fill="#82C694"/>
-                <!-- Main House -->
-                <rect x="92" y="132" width="196" height="148" rx="20" fill="#FFFFFF" stroke="#F1DCCB" stroke-width="4"/>
-                <path d="M74 146L190 66L306 146" fill="#FF9A62" stroke="#E8642C" stroke-width="6" stroke-linejoin="round"/>
-                <!-- Upper windows -->
-                <rect x="122" y="156" width="52" height="44" rx="12" fill="#CFE7FA" stroke="#FFFFFF" stroke-width="4"/>
-                <rect x="206" y="156" width="52" height="44" rx="12" fill="#FFE6C9" stroke="#FFFFFF" stroke-width="4"/>
-                <!-- Cute balcony bar -->
-                <rect x="114" y="196" width="152" height="7" rx="3.5" fill="#FF8A4C"/>
-                <!-- Door -->
-                <rect x="164" y="216" width="52" height="64" rx="12" fill="#FF8A4C"/>
-                <circle cx="204" cy="248" r="4" fill="#FFD166"/>
-                <!-- Floor 1 side windows -->
-                <rect x="114" y="224" width="32" height="32" rx="8" fill="#FFE6C9"/>
-                <rect x="234" y="224" width="32" height="32" rx="8" fill="#CFE7FA"/>
-                <!-- Welcome mat -->
-                <rect x="158" y="278" width="64" height="10" rx="5" fill="#FFD166"/>
-                <!-- Little roof heart/sparkle -->
-                <circle cx="190" cy="116" r="14" fill="#FFFFFF"/>
-                <text x="190" y="121" text-anchor="middle" font-size="13" font-weight="800" fill="#E8561F" font-family="sans-serif">E3Z</text>
-                <!-- Soft floating clouds -->
-                <ellipse cx="95" cy="78" rx="32" ry="12" fill="#FFFFFF" opacity="0.9"/>
-                <circle cx="84" cy="72" r="13" fill="#FFFFFF" opacity="0.9"/>
-                <circle cx="102" cy="70" r="15" fill="#FFFFFF" opacity="0.9"/>
-              </svg>
-
-              <div class="floating-stat s2">
-                <span style="font-size:1.3rem;">🧡</span>
-                <div>Starting Rp 950K<span>2 Branches in Tebet</span></div>
-              </div>
+            <div class="stat-pill">
+              <strong>Rp 1.1M+</strong>
+              <span>Starting monthly rate</span>
+            </div>
+            <div class="stat-pill">
+              <strong>3-Stage</strong>
+              <span>Outside → Hall → 360° Room</span>
             </div>
           </div>
-        </section>
+        </div>
 
-        <!-- SLIDE 2: INTRODUCE OUR KOST -->
-        <section class="slide-panel" aria-label="About E3Z Kost">
-          <div class="card" style="padding:clamp(24px,3.8vw,40px);">
-            <span class="eyebrow" data-i18n="about_eyebrow">Step 2 · What is E3Z Kost?</span>
-            <h2 class="section-title" data-i18n="about_title">Two thoughtfully kept branches in Tebet Barat</h2>
-            <p class="lead" data-i18n="about_lead">
-              Tap either branch below to explore facilities, address details, and what makes life behind McD Tebet feel so easy.
+        <div class="hero-visual">
+          <div class="hero-svg-stage">
+            <svg viewBox="0 0 420 260" width="100%" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Illustration of E3Z Kost Tebet minimalist peach facade">
+              <defs>
+                <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#f9d8bc"/>
+                  <stop offset="100%" stop-color="#fff4e9"/>
+                </linearGradient>
+                <linearGradient id="road" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#7c6c64"/>
+                  <stop offset="100%" stop-color="#5d4f48"/>
+                </linearGradient>
+              </defs>
+              <rect width="420" height="260" fill="url(#sky)"/>
+              <circle cx="348" cy="54" r="28" fill="#ffe8be" opacity="0.9"/>
+              <!-- Neighbor silhouettes -->
+              <rect x="0" y="92" width="66" height="120" rx="4" fill="#ecd5c0"/>
+              <rect x="352" y="84" width="70" height="128" rx="4" fill="#e9cfb8"/>
+              <!-- Main Kost Building -->
+              <rect x="74" y="48" width="272" height="164" rx="8" fill="#fffaf5" stroke="#dfbfa4" stroke-width="2"/>
+              <rect x="74" y="48" width="272" height="14" rx="4" fill="#e2966a"/>
+              <rect x="74" y="124" width="272" height="10" fill="#f6c19f"/>
+              <!-- 2F teak louver & roster accent -->
+              <rect x="92" y="72" width="62" height="44" rx="4" fill="#f1d9c3"/>
+              <line x1="104" y1="72" x2="104" y2="116" stroke="#c08057" stroke-width="4"/>
+              <line x1="118" y1="72" x2="118" y2="116" stroke="#c08057" stroke-width="4"/>
+              <line x1="132" y1="72" x2="132" y2="116" stroke="#c08057" stroke-width="4"/>
+              <line x1="146" y1="72" x2="146" y2="116" stroke="#c08057" stroke-width="4"/>
+              <!-- 2F balcony glass -->
+              <rect x="172" y="74" width="154" height="42" rx="4" fill="#d9e8f0" opacity="0.8"/>
+              <rect x="172" y="94" width="154" height="22" fill="#e6f2f6" opacity="0.65" stroke="#a8552d" stroke-width="1.5"/>
+              <!-- Glowing Sign -->
+              <rect x="148" y="136" width="124" height="20" rx="5" fill="#352822"/>
+              <text x="210" y="150" font-family="sans-serif" font-weight="800" font-size="9.5" fill="#f6c19f" text-anchor="middle" letter-spacing="1.2">E3Z KOST TEBET</text>
+              <!-- Gate & Door -->
+              <rect x="98" y="164" width="110" height="48" fill="#5e4b42"/>
+              <rect x="104" y="168" width="12" height="44" fill="#c08057"/>
+              <rect x="122" y="168" width="12" height="44" fill="#c08057"/>
+              <rect x="140" y="168" width="12" height="44" fill="#c08057"/>
+              <rect x="228" y="166" width="42" height="46" rx="3" fill="#a8552d"/>
+              <rect x="284" y="166" width="42" height="36" rx="4" fill="#f7d6b5" stroke="#c08057" stroke-width="2"/>
+              <!-- Tree -->
+              <rect x="44" y="168" width="8" height="44" fill="#7c5b47"/>
+              <circle cx="48" cy="154" r="24" fill="#7da06b"/>
+              <circle cx="34" cy="162" r="16" fill="#678a57"/>
+              <circle cx="62" cy="164" r="15" fill="#8db07b"/>
+              <!-- Road -->
+              <rect x="0" y="212" width="420" height="48" fill="url(#road)"/>
+              <line x1="20" y1="236" x2="70" y2="236" stroke="#fdf8f3" stroke-width="3" stroke-dasharray="18 22"/>
+              <line x1="120" y1="236" x2="360" y2="236" stroke="#fdf8f3" stroke-width="3" stroke-dasharray="28 24"/>
+            </svg>
+          </div>
+          <div class="hero-card-preview">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+              <strong>New Upgraded 3D Explorer</strong>
+              <span class="badge badge-peach">Interactive</span>
+            </div>
+            <p style="margin:6px 0 12px;color:var(--ink-soft);font-size:0.86rem;">
+              Sculpted beds, ergonomic chairs, roster facade, scooters, AC, en-suite glass bath, and the full 1F Private Fitness Studio — click any item pin to see what it's for.
             </p>
-
-            <div class="grid-2" id="branch-selector-grid" style="margin-top:22px;"></div>
-            <div class="branch-detail-box" id="branch-detail-panel"></div>
-
-            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-top:24px;">
-              <button type="button" class="btn btn-soft" data-goto="0">← <span data-i18n="dock_back">Back</span></button>
-              <button type="button" class="btn btn-primary btn-lg" data-goto="2">
-                <span data-i18n="about_next">Meet the Owner</span> →
-              </button>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <a class="btn btn-primary btn-sm" href="explorer.html?branch=branch1">Tour E3Z 2.0</a>
+              <a class="btn btn-outline btn-sm" href="explorer.html?branch=branch2">Tour Eksklusif &amp; Gym</a>
             </div>
           </div>
-        </section>
-
-        <!-- SLIDE 3: MEET THE OWNER -->
-        <section class="slide-panel" aria-label="Meet the Owner">
-          <div class="owner-hero">
-            <div class="owner-avatar">
-              <div class="owner-initials">AN</div>
-              <strong style="font-size:1.25rem;margin-top:10px;">Annisa Nur</strong>
-              <span style="font-size:0.82rem;opacity:0.92;">E3Z Kost Tebet</span>
-            </div>
-            <div>
-              <span class="eyebrow" data-i18n="owner_eyebrow">Step 3 · Meet the Owner</span>
-              <h2 class="section-title">
-                <span data-i18n="owner_title">Hosted with care by</span> <span class="highlight">Annisa Nur</span>
-              </h2>
-              <span id="owner-role" class="pill pill-orange" style="margin-bottom:8px;">Owner &amp; Property Manager</span>
-              <p class="owner-quote" id="owner-quote"></p>
-              <p id="owner-story" style="color:var(--ink-soft);margin:0 0 18px;"></p>
-
-              <div class="grid-3" id="owner-promises" style="margin-bottom:20px;"></div>
-
-              <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;">
-                <a id="owner-wa-btn" class="btn btn-whatsapp" target="_blank" rel="noopener" href="#">Chat on WhatsApp</a>
-                <a id="owner-ig-btn" class="btn btn-soft" target="_blank" rel="noopener" href="#">@kost_putra_e3z_tebet</a>
-                <button type="button" class="btn btn-primary" data-goto="3">
-                  <span data-i18n="owner_next">Browse Room Types</span> →
-                </button>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        <!-- SLIDE 4: ROOM TYPES -->
-        <section class="slide-panel" aria-label="Room Types">
-          <div class="card" style="padding:clamp(24px,3.6vw,38px);">
-            <span class="eyebrow" data-i18n="rooms_eyebrow">Step 4 · Room Types</span>
-            <h2 class="section-title" data-i18n="rooms_title">Find the room that feels like you</h2>
-            <p class="lead" data-i18n="rooms_lead">
-              Compare sizes, monthly rates, and features across both Tebet branches. Tap any room to inspect details or jump straight inside it in 3D!
-            </p>
-
-            <div class="filter-bar">
-              <div class="tab-group" id="room-branch-tabs"></div>
-              <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
-                <label class="switch-label">
-                  <input type="checkbox" id="avail-only-toggle" />
-                  <span data-i18n="available_only">Available / Limited only</span>
-                </label>
-                <span class="pill pill-orange" id="room-count-pill"></span>
-              </div>
-            </div>
-
-            <div class="grid-rooms" id="rooms-grid"></div>
-
-            <p class="sample-note" style="margin:20px 0 0;" data-i18n="sample_disclaimer">
-              Editable sample data: Confirm live room availability and A+ / Exclusive prices directly with Annisa Nur via WhatsApp before booking.
-            </p>
-
-            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-top:22px;">
-              <button type="button" class="btn btn-soft" data-goto="2">← <span data-i18n="dock_back">Back</span></button>
-              <button type="button" class="btn btn-primary btn-lg" data-goto="4">
-                🧊 <span data-i18n="rooms_next">Explore in 3D Tour</span> →
-              </button>
-            </div>
-          </div>
-        </section>
-
-        <!-- SLIDE 5: 3D WALKTHROUGH PORTAL -->
-        <section class="slide-panel" aria-label="3D Walkthrough Portal">
-          <div class="portal-hero">
-            <div style="position:relative;z-index:1;">
-              <span class="eyebrow" style="background:rgba(255,165,110,0.22);color:#FFD6B8;" data-i18n="portal_eyebrow">Step 5 · Interactive 3D Tour</span>
-              <h2 class="display-title" data-i18n="portal_title">Step inside your future room in 3D</h2>
-              <p class="lead" data-i18n="portal_lead">
-                Rotate, zoom, switch between Floor 1 &amp; Floor 2, check the Private Fitness Studio, and tap any room! When you're done, one click brings you straight back to the normal website.
-              </p>
-              <div class="pill-row" style="margin-top:18px;">
-                <span class="pill" style="background:rgba(255,255,255,0.12);border-color:rgba(255,255,255,0.2);color:#FFEADC;">🖱️ <span data-i18n="portal_hint">Drag to orbit · Scroll to zoom · Click any room</span></span>
-              </div>
-
-              <div style="margin-top:26px;">
-                <div style="font-size:0.84rem;color:rgba(255,235,220,0.75);margin-bottom:10px;" data-i18n="portal_classic">
-                  Or open the normal multi-page website:
-                </div>
-                <div style="display:flex;flex-wrap:wrap;gap:8px;">
-                  <a class="btn btn-soft btn-sm" href="profile.html" data-i18n="nav_about">About Kost</a>
-                  <a class="btn btn-soft btn-sm" href="owner.html" data-i18n="nav_owner">Owner</a>
-                  <a class="btn btn-soft btn-sm" href="locations.html" data-i18n="nav_locations">Locations</a>
-                </div>
-              </div>
-            </div>
-
-            <div class="portal-cards" id="portal-branch-links"></div>
-          </div>
-        </section>
-
+        </div>
       </div>
-    </div>
+    </section>
+
+    <section class="section-tight">
+      <div class="container">
+        <div class="notice-strip">
+          <span>ℹ️</span>
+          <span data-sample-notice></span>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <span class="eyebrow">Our Residences</span>
+            <h2 style="margin-top:10px;">Two branches in Tebet Barat</h2>
+          </div>
+          <a class="btn btn-outline btn-sm" href="locations.html">View Addresses &amp; Maps →</a>
+        </div>
+        <div class="grid-2" id="homeBranches"></div>
+      </div>
+    </section>
+
+    <section class="section" style="background:var(--surface-alt);border-block:1px solid var(--border);">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <span class="eyebrow">Living Standards</span>
+            <h2 style="margin-top:10px;">Shared essentials across E3Z</h2>
+          </div>
+          <a class="btn btn-outline btn-sm" href="profile.html">House Rules &amp; Profile →</a>
+        </div>
+        <div class="grid-3" id="facilitiesGrid"></div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container">
+        <div class="cta-banner">
+          <div>
+            <h2 style="font-size:clamp(1.4rem,2.6vw,2rem);">Walk inside virtually before booking.</h2>
+            <p style="margin:8px 0 0;color:var(--ink);opacity:0.85;max-width:52ch;">Switch between 1F and 2F, toggle 3D Tour or 2D Floor Plan, and inspect every furniture item directly inside the room.</p>
+          </div>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;">
+            <a class="btn btn-accent" href="explorer.html">Open 3D Explorer</a>
+            <a class="btn btn-outline" style="background:#fffaf5;" href="owner.html">Contact Owner</a>
+          </div>
+        </div>
+      </div>
+    </section>
   </main>
 
-  <!-- Floating Bottom Slide Controls -->
-  <div class="slide-dock" role="navigation" aria-label="Slide controls">
-    <button type="button" class="btn btn-soft btn-sm" id="dock-back">← <span data-i18n="dock_back">Back</span></button>
-    <div class="dock-dots" aria-label="Slide dots">
-      <button type="button" class="dock-dot active" data-goto="0" aria-label="Slide 1"></button>
-      <button type="button" class="dock-dot" data-goto="1" aria-label="Slide 2"></button>
-      <button type="button" class="dock-dot" data-goto="2" aria-label="Slide 3"></button>
-      <button type="button" class="dock-dot" data-goto="3" aria-label="Slide 4"></button>
-      <button type="button" class="dock-dot" data-goto="4" aria-label="Slide 5"></button>
+  <footer class="site-footer">
+    <div class="container footer-grid">
+      <div>
+        <strong style="color:var(--ink);font-size:1rem;">E3Z Kost Tebet</strong>
+        <p style="margin:6px 0 0;max-width:42ch;">Two male boarding house branches in Tebet Barat, Jakarta Selatan. Managed by Annisa Nur · WhatsApp 0895-2786-2779 · Instagram @kost_putra_e3z_tebet.</p>
+      </div>
+      <div class="footer-links">
+        <a href="index.html">Home</a>
+        <a href="profile.html">Profile</a>
+        <a href="owner.html">Owner</a>
+        <a href="locations.html">Locations</a>
+        <a href="explorer.html">3D Explorer</a>
+      </div>
+      <div style="width:100%;font-size:0.78rem;color:var(--ink-muted);border-top:1px solid var(--border);padding-top:14px;">
+        © <span id="year">2026</span> E3Z Kost Tebet. Sample prices &amp; availability in <code>data.js</code> should be confirmed with the owner.
+      </div>
     </div>
-    <span class="dock-hint" data-i18n="dock_hint">Swipe or use ← → keys</span>
-    <button type="button" class="btn btn-primary btn-sm" id="dock-next">Next →</button>
-  </div>
-
+  </footer>
   <script src="data.js"></script>
   <script src="site.js"></script>
 </body>

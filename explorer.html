@@ -3,99 +3,185 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Interactive 3D Explorer — E3Z Kost Tebet</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <title>3D Explorer &amp; Floor Plan — E3Z Kost Tebet</title>
   <link rel="stylesheet" href="styles.css" />
-  <script type="importmap">
-  {
-    "imports": {
-      "three": "https://cdn.jsdelivr.net/npm/three@0.188.0/build/three.module.js",
-      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.188.0/examples/jsm/"
-    }
-  }
-  </script>
 </head>
-<body class="explorer-body">
-  <!-- Persistent topbar with crystal-clear RETURN path to normal website -->
-  <header class="explorer-topbar">
-    <div class="explorer-topbar-left">
-      <a id="btn-back-web" href="index.html?step=4" class="btn btn-primary btn-sm">
-        ← <span id="back-web-label">Back to Website</span>
+<body class="explorer-page">
+  <header class="site-header">
+    <div class="container nav-inner">
+      <a class="brand" href="index.html">
+        <span class="brand-mark">E3Z</span>
+        <span class="brand-text">
+          Kost Tebet
+          <span>Jakarta Selatan</span>
+        </span>
       </a>
-      <div class="hud-pill-group" id="branch-switch-group" aria-label="Choose branch"></div>
-    </div>
-    <div class="explorer-topbar-right">
-      <nav style="display:flex;gap:4px;flex-wrap:wrap;" aria-label="Quick site links">
-        <a class="hud-btn" href="index.html?step=1">Hi!</a>
-        <a class="hud-btn" href="profile.html">About</a>
-        <a class="hud-btn" href="owner.html">Owner</a>
-        <a class="hud-btn" href="locations.html">Locations</a>
+      <button class="menu-toggle" type="button" aria-label="Toggle navigation" aria-expanded="false">☰</button>
+      <nav class="nav-links" aria-label="Primary navigation">
+          <a href="index.html" class="">Home</a>
+          <a href="profile.html" class="">Profile</a>
+          <a href="owner.html" class="">Owner</a>
+          <a href="locations.html" class="">Locations</a>
+          <a href="explorer.html" class="active nav-cta">3D Explore</a>
       </nav>
-      <div class="lang-toggle" role="group" aria-label="Language">
-        <button type="button" class="lang-btn active" data-lang="en">EN</button>
-        <button type="button" class="lang-btn" data-lang="id">ID</button>
-      </div>
-      <button type="button" class="btn btn-soft btn-sm" id="btn-toggle-panel">2D Plan</button>
     </div>
   </header>
 
-  <main class="explorer-stage" id="explorer-stage">
-    <div class="canvas-wrap">
-      <canvas id="three-canvas"></canvas>
-
-      <!-- Top HUD Controls inside 3D view -->
-      <div class="explorer-hud-top">
-        <div class="hud-pill-group" aria-label="Floor switcher">
-          <button type="button" class="hud-btn active" data-floor-btn="all">All Floors</button>
-          <button type="button" class="hud-btn" data-floor-btn="1">Floor 1</button>
-          <button type="button" class="hud-btn" data-floor-btn="2">Floor 2</button>
+  <main class="explorer-shell">
+    <!-- Top Controls Bar -->
+    <div class="explorer-toolbar">
+      <div class="toolbar-group">
+        <div class="seg" role="tablist" aria-label="Branch selector">
+          <button type="button" id="btnBranch1" class="active">E3Z 2.0</button>
+          <button type="button" id="btnBranch2">E3Z Eksklusif &amp; Gym</button>
         </div>
-        <div class="hud-pill-group" aria-label="Wall style">
-          <button type="button" class="hud-btn active" data-wall-btn="cutaway">Cutaway</button>
-          <button type="button" class="hud-btn" data-wall-btn="solid">Full Walls</button>
+
+        <div class="seg" role="tablist" aria-label="Floor selector">
+          <button type="button" id="btnFloor1" class="active">1F</button>
+          <button type="button" id="btnFloor2">2F</button>
         </div>
       </div>
 
-      <!-- Bottom Camera Dock -->
-      <div class="explorer-hud-bottom" aria-label="Camera views">
-        <button type="button" class="hud-btn" data-cam-btn="overview">Overview</button>
-        <button type="button" class="hud-btn" data-cam-btn="front">Front</button>
-        <button type="button" class="hud-btn" data-cam-btn="top">Top-Down</button>
-        <button type="button" class="hud-btn" id="btn-rotate">Auto-Rotate</button>
+      <div class="stage-steps" aria-label="Tour stages">
+        <button type="button" class="stage-btn active" id="stageOutsideBtn">1. Outside</button>
+        <span class="stage-arrow">→</span>
+        <button type="button" class="stage-btn" id="stageHallBtn">2. Hallway</button>
+        <span class="stage-arrow">→</span>
+        <button type="button" class="stage-btn" id="stageRoomBtn" disabled>3. Room 360°</button>
       </div>
 
-      <!-- Fallback if opened offline via file:// or WebGL unavailable -->
-      <div class="explorer-fallback" id="webgl-fallback">
-        <span style="font-size:2.4rem;">🏡</span>
-        <h2 class="section-title">Interactive 2D Floor Plan is ready!</h2>
-        <p class="lead" style="text-align:center;margin-bottom:18px;">
-          The 3D WebGL view needs an internet connection (or hosting on GitHub Pages / Netlify / Cloudflare Pages). You can still tap any room on the 2D floor plan panel!
-        </p>
-        <a href="index.html?step=4" class="btn btn-primary">← Back to Website</a>
+      <div class="toolbar-group">
+        <div class="seg" role="tablist" aria-label="View mode">
+          <button type="button" id="btnMode3D" class="active">3D Tour</button>
+          <button type="button" id="btnMode2D">2D Plan</button>
+        </div>
       </div>
     </div>
 
-    <!-- Side Panel: Synchronized 2D Floor Plan + Room Inspector -->
-    <aside class="explorer-side" aria-label="2D Floor Plan and Room Inspector">
-      <div class="floorplan-box">
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
-          <strong style="font-size:0.86rem;">2D Floor Plan (Synced)</strong>
-          <span style="font-size:0.72rem;color:var(--ink-muted);font-weight:700;">Tap a room</span>
+    <!-- Main Viewport + Sidebar -->
+    <div class="explorer-main">
+      <div class="viewport-card" id="viewportCard">
+        <canvas id="glCanvas" aria-label="Interactive 3D Kost Explorer"></canvas>
+        <div class="labels-layer" id="labelsLayer"></div>
+
+        <!-- Top-Left HUD -->
+        <div class="hud-top-left">
+          <div class="hud-badge" id="hudLocationBadge">Outside · Kost Putra E3Z 2.0</div>
+          <div class="hud-hint" id="hudHint">Drag to orbit · Scroll/Pinch to zoom · Click Enter Building</div>
         </div>
-        <div id="floorplan-container"></div>
+
+        <!-- Top-Right HUD (contextual) -->
+        <div class="hud-top-right">
+          <button type="button" class="hud-chip-btn active hidden" id="btnToggleLabels">Labels: ON</button>
+          <button type="button" class="hud-chip-btn hidden" id="btnRoomViewMode">View: 360° Cutaway</button>
+          <button type="button" class="hud-chip-btn" id="btnResetView">Reset View</button>
+        </div>
+
+        <!-- Bottom Bar -->
+        <div class="hud-bottom-bar">
+          <div class="angle-pills hidden" id="anglePills">
+            <button type="button" data-angle="corner" class="active">Corner</button>
+            <button type="button" data-angle="focus1">Bed</button>
+            <button type="button" data-angle="focus2">Desk</button>
+            <button type="button" data-angle="focus3">Wardrobe</button>
+            <button type="button" data-angle="top">Top</button>
+          </div>
+          <div id="bottomActionWrap">
+            <button type="button" class="btn btn-accent btn-sm" id="btnPrimaryStageAction">Enter Building →</button>
+          </div>
+          <div class="dpad hidden" id="walkDpad" aria-label="Walk controls">
+            <button type="button" class="dpad-up" data-move="fwd" aria-label="Walk forward">▲</button>
+            <button type="button" class="dpad-left" data-move="left" aria-label="Turn left">◀</button>
+            <button type="button" class="dpad-down" data-move="back" aria-label="Walk back">▼</button>
+            <button type="button" class="dpad-right" data-move="right" aria-label="Turn right">▶</button>
+          </div>
+        </div>
+
+        <!-- Item Details Inspector Card -->
+        <div class="item-inspector hidden" id="itemInspector" role="dialog" aria-label="Item details">
+          <div class="item-insp-head">
+            <span class="badge badge-peach" id="itemInspCat">Furniture</span>
+            <button type="button" class="item-insp-close" id="itemInspClose" aria-label="Close item card">✕</button>
+          </div>
+          <div class="item-insp-title" id="itemInspTitle">Item Name</div>
+          <p class="item-insp-desc" id="itemInspDesc">Description of what this item is used for.</p>
+          <div class="item-insp-specs">
+            <div class="spec-box">
+              <span>Approx. Spec</span>
+              <strong id="itemInspSize">—</strong>
+            </div>
+            <div class="spec-box">
+              <span>Included</span>
+              <strong id="itemInspStatus">Standard</strong>
+            </div>
+          </div>
+          <div class="item-insp-nav">
+            <button type="button" class="btn btn-outline btn-sm" id="btnPrevItem">← Prev</button>
+            <span id="itemCounter" style="align-self:center;font-size:0.74rem;font-weight:700;color:var(--ink-muted);">1 / 8</span>
+            <button type="button" class="btn btn-primary btn-sm" id="btnNextItem">Next →</button>
+          </div>
+        </div>
+
+        <!-- 2D Floor Plan Overlay -->
+        <div class="floorplan-wrap hidden" id="floorplanWrap">
+          <div style="display:flex;justify-content:space-between;align-items:center;width:100%;max-width:820px;gap:10px;flex-wrap:wrap;">
+            <div>
+              <strong id="fpTitle" style="font-size:1rem;">2D Floor Plan</strong>
+              <span style="display:block;font-size:0.78rem;color:var(--ink-soft);">Click any room or gym on the plan to jump straight into its 360° 3D view.</span>
+            </div>
+            <div style="display:flex;gap:8px;font-size:0.74rem;font-weight:700;flex-wrap:wrap;">
+              <span class="badge badge-ok">Available</span>
+              <span class="badge badge-busy">Occupied</span>
+              <span class="badge badge-gym">Private Gym</span>
+            </div>
+          </div>
+          <svg id="floorplanSvg" class="floorplan-svg" viewBox="0 0 820 470" xmlns="http://www.w3.org/2000/svg"></svg>
+        </div>
+
+        <!-- Loading / Fallback Overlay -->
+        <div class="viewport-loading" id="loadingOverlay">
+          <div class="spinner"></div>
+          <strong>Building 3D scene…</strong>
+          <span style="font-size:0.84rem;color:var(--ink-soft);" id="loadingText">Loading exterior street view, sculpted furniture &amp; textures</span>
+        </div>
       </div>
-      <div id="inspector-panel"></div>
-      <div class="sample-note">
-        Edit room sizes, prices, or availability anytime in <strong>data.js</strong> — both 3D and 2D floor plans update automatically!
-      </div>
-    </aside>
+
+      <!-- Right Sidebar -->
+      <aside class="explorer-side" aria-label="Rooms and furniture inspector">
+        <div>
+          <div class="side-section-title" id="sideBranchTitle">Kost Putra E3Z 2.0</div>
+          <p id="sideBranchMeta" style="margin:0;font-size:0.78rem;color:var(--ink-soft);line-height:1.45;"></p>
+        </div>
+
+        <div id="roomContextBox" class="hidden" style="background:var(--peach-soft);border:1px solid var(--border-strong);border-radius:12px;padding:10px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
+            <strong id="ctxRoomTitle" style="font-size:0.9rem;">Room 101</strong>
+            <span class="badge badge-ok" id="ctxRoomBadge">Available</span>
+          </div>
+          <p id="ctxRoomMeta" style="margin:4px 0 8px;font-size:0.76rem;color:var(--ink-soft);"></p>
+          <a class="btn btn-accent btn-sm" style="width:100%;" id="ctxWaBtn" href="#" target="_blank" rel="noopener noreferrer">Inquire on WhatsApp</a>
+        </div>
+
+        <div>
+          <div class="side-section-title" id="sideListTitle">Rooms on 1F (Click to enter)</div>
+          <div class="room-list" id="sideRoomList"></div>
+        </div>
+
+        <div id="sideItemsSection" class="hidden">
+          <div class="side-section-title">Inside This Room (Click item)</div>
+          <div class="item-list-side" id="sideItemList"></div>
+        </div>
+
+        <div style="margin-top:auto;padding-top:8px;border-top:1px solid var(--border);font-size:0.72rem;color:var(--ink-muted);">
+          Tip: Prices, room sizes &amp; statuses are sample data in <code>data.js</code>. Confirm live openings with Annisa Nur.
+        </div>
+      </aside>
+    </div>
   </main>
 
-  <div class="hover-tooltip" id="hover-tooltip"></div>
-
+  <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
   <script src="data.js"></script>
-  <script type="module" src="explorer.js"></script>
+  <script src="site.js"></script>
+  <script src="explorer.js"></script>
 </body>
 </html>

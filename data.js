@@ -1,431 +1,211 @@
-/* =====================================================================
- * E3Z KOST TEBET — CENTRAL EDITABLE DATA FILE (data.js)
- * ---------------------------------------------------------------------
- * Edit ONLY this file whenever you want to update:
- *   - Owner name, WhatsApp number, Instagram handle
- *   - Branch addresses & Google Maps links
- *   - Room prices, dimensions, amenities, or availability status
- *     (Allowed status values: "available" | "limited" | "full")
- *   - House rules, nearby landmarks, and FAQs
- *
- * All 5 pages (index, profile, owner, locations, explorer) and the
- * interactive 3D / 2D floor plan read directly from this file!
- * ===================================================================== */
-
+/*
+ * E3Z Kost Tebet — Centralized Configuration (DATA)
+ * -------------------------------------------------
+ * Edit ONLY this file to update owner details, branch addresses,
+ * room prices, room dimensions, availability statuses, and item details.
+ */
 window.E3Z_DATA = {
   brand: {
     name: "E3Z Kost Tebet",
-    tagline: {
-      en: "Warm, safe & cozy men's living in the heart of Tebet Barat",
-      id: "Hunian kost putra yang nyaman, aman & strategis di Tebet Barat"
-    },
-    whatsappRaw: "6289527862779",       // Country code + number, digits only
-    whatsappDisplay: "0895-2786-2779",
-    instagramHandle: "@kost_putra_e3z_tebet",
-    instagramUrl: "https://www.instagram.com/kost_putra_e3z_tebet/",
-    city: "Tebet Barat, Jakarta Selatan",
+    shortName: "E3Z",
+    tagline: "Warm minimalist male boarding houses in Tebet Barat, Jakarta Selatan",
+    sampleNotice:
+      "Note: Room dimensions, floor assignments, and live availability shown below are sample templates — please confirm current openings and final rates with the owner on WhatsApp.",
     owner: {
       name: "Annisa Nur",
-      role: {
-        en: "Owner & Property Manager",
-        id: "Pemilik & Pengelola E3Z Kost"
-      },
-      quote: {
-        en: "We keep every corner clean, peaceful, and secure so students and young professionals can rest well and focus on what matters most.",
-        id: "Kami menjaga setiap sudut kost tetap bersih, tenang, dan aman agar mahasiswa maupun karyawan bisa istirahat nyaman setiap hari."
-      },
-      story: {
-        en: "Located inside a calm, flood-free residential complex in Tebet Barat (just behind McD Tebet), E3Z Kost was designed to feel welcoming from day one. Whether you want a budget-friendly cozy room at E3Z 2.0 or an exclusive AC suite with a private fitness studio, we are just a quick WhatsApp message away.",
-        id: "Berlokasi di dalam komplek perumahan tenang dan bebas banjir di Tebet Barat (belakang McD Tebet), E3Z Kost hadir agar penghuni merasa seperti di rumah sendiri. Pilih kamar hemat nyaman di E3Z 2.0 atau kamar eksklusif ber-AC lengkap dengan private fitness studio."
-      },
-      promises: [
-        {
-          icon: "shield",
-          title: { en: "Safety First", id: "Aman 24 Jam" },
-          text: {
-            en: "Inside a gated residential complex with 24-hour security guard and hourly area patrols.",
-            id: "Di dalam komplek tenang dengan penjagaan security 24 jam dan patroli keliling setiap jam."
-          }
-        },
-        {
-          icon: "bolt",
-          title: { en: "Fast & Friendly Reply", id: "Respon Cepat & Ramah" },
-          text: {
-            en: "Direct communication with the owner for tours, availability checks, and maintenance.",
-            id: "Komunikasi langsung dengan pemilik untuk jadwal survei, cek kamar kosong, dan kendala fasilitas."
-          }
-        },
-        {
-          icon: "sparkles",
-          title: { en: "Transparent & Neat", id: "Jelas & Terawat" },
-          text: {
-            en: "Clear house rules, clean shared spaces, and flood-free streets around Tebet culinary spots.",
-            id: "Aturan jelas, area bersama terawat, kawasan bebas banjir dekat pusat kuliner Tebet."
-          }
-        }
-      ]
+      role: "Owner & Property Manager",
+      initials: "AN",
+      bio: "Managing two clean, well-kept male kost residences in the heart of Tebet Barat. Dedicated to fast communication, well-maintained facilities, and comfortable living spaces for students and young professionals.",
+      responseHours: "08:00 – 21:00 WIB (Daily)",
+      whatsappDisplay: "0895-2786-2779",
+      whatsappNumber: "6289527862779",
+      instagramHandle: "@kost_putra_e3z_tebet",
+      instagramUrl: "https://www.instagram.com/kost_putra_e3z_tebet/"
     }
   },
 
-  branches: [
-    {
-      id: "e3z-2",
-      name: "Kost Putra E3Z 2.0",
-      shortName: "E3Z 2.0",
-      badge: { en: "Value & Cozy", id: "Hemat & Nyaman" },
-      address: "Jl. Tebet Barat Dalam I A No.2a, Tebet Barat, Jakarta Selatan",
-      mapsUrl: "https://maps.app.goo.gl/nSF5WfTDJJ3u7sYa8",
-      priceRange: "Rp 950.000 – Rp 1.650.000 / bln",
-      startingPrice: 950000,
-      hasGym: false,
-      summary: {
-        en: "Smart, budget-friendly boarding house inside a quiet flood-free complex behind McD Tebet. Great for students and employees seeking comfort and easy access.",
-        id: "Kost putra hemat dan tenang di dalam komplek bebas banjir belakang McD Tebet. Cocok untuk mahasiswa dan karyawan."
-      },
-      facilities: [
-        { en: "High-Speed WiFi", id: "WiFi Cepat" },
-        { en: "24H Access", id: "Akses 24 Jam" },
-        { en: "24H Security & Hourly Patrol", id: "Security 24 Jam & Patroli" },
-        { en: "Flood-Free Complex", id: "Bebas Banjir" },
-        { en: "Sitting Toilet", id: "Kloset Duduk" },
-        { en: "Electricity Included (Tipe A/B)", id: "Termasuk Listrik (Tipe A/B)" },
-        { en: "Washing Area & Machine", id: "R. Cuci & Mesin Cuci" },
-        { en: "Shared Fridge", id: "Kulkas Bersama" },
-        { en: "Motorbike & Bike Parking", id: "Parkir Motor & Sepeda" }
-      ],
-      accentColor: "#FF8A4C",
-      buildingWidth: 10.6,
-      buildingDepth: 8.6,
-      rooms: [
-        {
-          id: "e3z2-101",
-          code: "101",
-          name: "Tipe A",
-          floor: 1,
-          width: 2.5,
-          depth: 2.5,
-          price: 1100000,
-          status: "available", // editable: available | limited | full
-          hasAC: false,
-          privateBath: false,
-          electricityIncluded: true,
-          isSample: false,
-          highlights: {
-            en: ["Mattress & Desk", "WiFi", "Sitting Toilet", "Electricity Included", "24H Access"],
-            id: ["Kasur & Meja", "WiFi", "Kloset Duduk", "Termasuk Listrik", "Akses 24 Jam"]
-          },
-          description: {
-            en: "Bright ground-floor room sized 2.5 × 2.5 m with electricity included, WiFi, mattress, and easy access to laundry & shared fridge.",
-            id: "Kamar lantai 1 ukuran 2,5 × 2,5 m, sudah termasuk listrik, WiFi, kasur, serta akses dekat ke ruang cuci dan kulkas."
-          },
-          // 3D floor-plan position (meters from building center)
-          pos: { x: -3.2, z: -2.0 }
-        },
-        {
-          id: "e3z2-102",
-          code: "102",
-          name: "Tipe B",
-          floor: 1,
-          width: 2.0,
-          depth: 2.3,
-          price: 950000,
-          status: "full", // Mamikos listing showed Tipe B currently full; update as needed!
-          hasAC: false,
-          privateBath: false,
-          electricityIncluded: true,
-          isSample: false,
-          highlights: {
-            en: ["Best Value", "Mattress", "WiFi", "Sitting Toilet", "Electricity Included"],
-            id: ["Paling Hemat", "Kasur", "WiFi", "Kloset Duduk", "Termasuk Listrik"]
-          },
-          description: {
-            en: "Compact & budget-friendly 2.0 × 2.3 m ground-floor room with WiFi, mattress, sitting toilet, and electricity included.",
-            id: "Kamar ringkas dan hemat 2,0 × 2,3 m di lantai 1, lengkap dengan WiFi, kasur, kloset duduk, dan listrik termasuk."
-          },
-          pos: { x: -0.4, z: -2.1 }
-        },
-        {
-          id: "e3z2-103",
-          code: "103",
-          name: "Tipe A",
-          floor: 1,
-          width: 2.5,
-          depth: 2.5,
-          price: 1100000,
-          status: "limited",
-          hasAC: false,
-          privateBath: false,
-          electricityIncluded: true,
-          isSample: true,
-          highlights: {
-            en: ["Mattress & Desk", "WiFi", "Sitting Toilet", "Electricity Included", "Near Pantry"],
-            id: ["Kasur & Meja", "WiFi", "Kloset Duduk", "Termasuk Listrik", "Dekat Dapur/Kulkas"]
-          },
-          description: {
-            en: "Comfortable 2.5 × 2.5 m room positioned near the quiet side of floor 1. Sample rate & status — please confirm via WhatsApp.",
-            id: "Kamar nyaman 2,5 × 2,5 m di sisi tenang lantai 1. Harga & ketersediaan sampel — silakan konfirmasi via WhatsApp."
-          },
-          pos: { x: 2.5, z: -2.0 }
-        },
-        {
-          id: "e3z2-201",
-          code: "201",
-          name: "Tipe A+ AC",
-          floor: 2,
-          width: 3.0,
-          depth: 2.8,
-          price: 1650000,
-          status: "available",
-          hasAC: true,
-          privateBath: false,
-          electricityIncluded: false,
-          isSample: true,
-          highlights: {
-            en: ["Air Conditioning", "Spacious 3.0 × 2.8 m", "Balcony Access", "WiFi", "Work Desk"],
-            id: ["AC", "Lega 3,0 × 2,8 m", "Akses Balkon", "WiFi", "Meja Kerja"]
-          },
-          description: {
-            en: "Spacious upstairs AC room sized 3.0 × 2.8 m right next to the breezy balcony deck. Editable sample configuration.",
-            id: "Kamar lantai 2 lebih lega dengan AC (3,0 × 2,8 m) dekat area balkon. Data sampel dapat diedit di data.js."
-          },
-          pos: { x: -2.6, z: -1.8 }
-        }
-      ],
-      sharedZones: [
-        { floor: 1, label: { en: "Laundry & Fridge", id: "R. Cuci & Kulkas" }, x: -2.9, z: 2.3, w: 3.6, d: 2.2, type: "pantry" },
-        { floor: 1, label: { en: "Stairs", id: "Tangga" }, x: 3.7, z: 2.1, w: 2.0, d: 2.8, type: "stairs" },
-        { floor: 1, label: { en: "Motorbike Parking", id: "Parkir Motor" }, x: 0.7, z: 2.3, w: 2.8, d: 2.4, type: "parking" },
-        { floor: 2, label: { en: "Breezy Balcony", id: "Balkon Santai" }, x: 1.8, z: -1.8, w: 4.4, d: 2.8, type: "balcony" },
-        { floor: 2, label: { en: "Stairs", id: "Tangga" }, x: 3.7, z: 2.1, w: 2.0, d: 2.8, type: "stairs" },
-        { floor: 2, label: { en: "Hallway Lounge", id: "Koridor" }, x: -0.9, z: 2.1, w: 6.2, d: 2.2, type: "lounge" }
-      ]
-    },
-    {
-      id: "e3z-eksklusif",
-      name: "E3Z Kost Putra Eksklusif & Private Fitness Studio",
-      shortName: "Eksklusif & Gym",
-      badge: { en: "Exclusive + Private Gym", id: "Eksklusif + Gym Pribadi" },
-      address: "Jl. Tebet Bar. Dalam I i No.21, Tebet Barat, Jakarta Selatan",
-      mapsUrl: "https://maps.app.goo.gl/mnS5cpq4WJcoBCfV8",
-      priceRange: "Rp 2.200.000 – Rp 2.500.000 / bln",
-      startingPrice: 2200000,
-      hasGym: true,
-      summary: {
-        en: "Elevated AC rooms with private bathrooms, work desks, wardrobes, lounge access, and an exclusive Private Fitness Studio right on the first floor.",
-        id: "Kamar eksklusif ber-AC dengan kamar mandi dalam, meja kerja, lemari, lounge, dan Private Fitness Studio langsung di lantai 1."
-      },
-      facilities: [
-        { en: "Private Fitness Studio (Floor 1)", id: "Private Fitness Studio (Lt. 1)" },
-        { en: "Air Conditioning (AC)", id: "AC di Setiap Kamar" },
-        { en: "Private En-Suite Bathroom", id: "Kamar Mandi Dalam" },
-        { en: "Work Desk & Wardrobe", id: "Meja Kerja & Lemari" },
-        { en: "High-Speed WiFi", id: "WiFi Cepat" },
-        { en: "Lounge Access", id: "Area Lounge" },
-        { en: "24H Access & Security", id: "Akses 24 Jam & Aman" },
-        { en: "Motorbike Parking", id: "Parkir Motor" }
-      ],
-      accentColor: "#FF6F35",
-      buildingWidth: 13.8,
-      buildingDepth: 9.2,
-      rooms: [
-        {
-          id: "ex-101",
-          code: "101",
-          name: "Exclusive",
-          floor: 1,
-          width: 3.2,
-          depth: 3.0,
-          price: 2200000,
-          status: "available",
-          hasAC: true,
-          privateBath: true,
-          electricityIncluded: false,
-          isSample: true,
-          highlights: {
-            en: ["AC", "Private Bathroom", "Work Desk & Wardrobe", "Private Gym Access", "WiFi"],
-            id: ["AC", "Kamar Mandi Dalam", "Meja Kerja & Lemari", "Akses Gym Pribadi", "WiFi"]
-          },
-          description: {
-            en: "Ground-floor Exclusive suite (3.2 × 3.0 m) steps away from the Private Fitness Studio and lounge. Editable sample data.",
-            id: "Kamar Exclusive lantai 1 (3,2 × 3,0 m) selangkah dari Private Fitness Studio dan lounge. Data sampel dapat diedit."
-          },
-          pos: { x: -4.8, z: -2.2 }
-        },
-        {
-          id: "ex-102",
-          code: "102",
-          name: "Exclusive",
-          floor: 1,
-          width: 3.2,
-          depth: 3.0,
-          price: 2200000,
-          status: "limited",
-          hasAC: true,
-          privateBath: true,
-          electricityIncluded: false,
-          isSample: true,
-          highlights: {
-            en: ["AC", "Private Bathroom", "Work Desk & Wardrobe", "Private Gym Access", "WiFi"],
-            id: ["AC", "Kamar Mandi Dalam", "Meja Kerja & Lemari", "Akses Gym Pribadi", "WiFi"]
-          },
-          description: {
-            en: "Cozy ground-floor Exclusive room (3.2 × 3.0 m) with full en-suite bathroom, desk setup, and gym access. Editable sample data.",
-            id: "Kamar Exclusive lantai 1 (3,2 × 3,0 m) dengan kamar mandi dalam, meja kerja, dan akses gym. Data sampel dapat diedit."
-          },
-          pos: { x: -1.1, z: -2.2 }
-        },
-        {
-          id: "ex-201",
-          code: "201",
-          name: "Exclusive Front",
-          floor: 2,
-          width: 3.5,
-          depth: 3.2,
-          price: 2500000,
-          status: "available",
-          hasAC: true,
-          privateBath: true,
-          electricityIncluded: false,
-          isSample: true,
-          highlights: {
-            en: ["Largest 3.5 × 3.2 m", "Front Balcony View", "AC", "Private Bathroom", "Gym Access"],
-            id: ["Terlega 3,5 × 3,2 m", "View Depan & Balkon", "AC", "Kamar Mandi Dalam", "Akses Gym"]
-          },
-          description: {
-            en: "Our flagship front-facing room (3.5 × 3.2 m) with natural light, extra space for WFH, AC, en-suite bathroom & gym access.",
-            id: "Kamar unggulan menghadap depan (3,5 × 3,2 m), cahaya alami maksimal, cocok untuk WFH, AC, KM dalam & akses gym."
-          },
-          pos: { x: -4.4, z: -2.2 }
-        },
-        {
-          id: "ex-202",
-          code: "202",
-          name: "Exclusive Deluxe",
-          floor: 2,
-          width: 3.4,
-          depth: 3.1,
-          price: 2400000,
-          status: "available",
-          hasAC: true,
-          privateBath: true,
-          electricityIncluded: false,
-          isSample: true,
-          highlights: {
-            en: ["Spacious 3.4 × 3.1 m", "AC", "Private Bathroom", "Work Desk", "Gym Access"],
-            id: ["Lega 3,4 × 3,1 m", "AC", "Kamar Mandi Dalam", "Meja Kerja", "Akses Gym"]
-          },
-          description: {
-            en: "Generously sized upstairs Deluxe room (3.4 × 3.1 m) with calm acoustics, work desk, wardrobe, AC, and private bathroom.",
-            id: "Kamar Deluxe lantai 2 yang lega (3,4 × 3,1 m), tenang untuk istirahat & kerja, AC, KM dalam & akses gym."
-          },
-          pos: { x: -0.3, z: -2.2 }
-        },
-        {
-          id: "ex-203",
-          code: "203",
-          name: "Exclusive Quiet",
-          floor: 2,
-          width: 3.2,
-          depth: 3.0,
-          price: 2300000,
-          status: "full",
-          hasAC: true,
-          privateBath: true,
-          electricityIncluded: false,
-          isSample: true,
-          highlights: {
-            en: ["Quiet Side Wing", "AC", "Private Bathroom", "Work Desk", "Gym Access"],
-            id: ["Sisi Paling Tenang", "AC", "Kamar Mandi Dalam", "Meja Kerja", "Akses Gym"]
-          },
-          description: {
-            en: "Tucked away in the peaceful rear corner (3.2 × 3.0 m) — ideal for deep sleepers and remote workers.",
-            id: "Terletak di sudut tenang lantai 2 (3,2 × 3,0 m) — ideal bagi yang butuh ketenangan ekstra."
-          },
-          pos: { x: -4.2, z: 2.2 }
-        },
-        {
-          id: "ex-204",
-          code: "204",
-          name: "Exclusive Corner",
-          floor: 2,
-          width: 3.3,
-          depth: 3.1,
-          price: 2350000,
-          status: "limited",
-          hasAC: true,
-          privateBath: true,
-          electricityIncluded: false,
-          isSample: true,
-          highlights: {
-            en: ["Corner Room Airflow", "AC", "Private Bathroom", "Wardrobe & Desk", "Gym Access"],
-            id: ["Kamar Sudut Sirkulasi Baik", "AC", "Kamar Mandi Dalam", "Lemari & Meja", "Akses Gym"]
-          },
-          description: {
-            en: "Corner suite (3.3 × 3.1 m) with great cross-breeze, cozy lighting, AC, private bathroom, and full gym privileges.",
-            id: "Kamar sudut (3,3 × 3,1 m) dengan sirkulasi udara baik, AC, kamar mandi dalam, dan akses gym."
-          },
-          pos: { x: -0.3, z: 2.2 }
-        }
-      ],
-      sharedZones: [
-        { floor: 1, label: { en: "Private Fitness Studio (Gym)", id: "Private Fitness Studio (Gym)" }, x: 4.1, z: -1.4, w: 4.8, d: 5.2, type: "gym" },
-        { floor: 1, label: { en: "Lounge & Reception", id: "Lounge & Resepsionis" }, x: -3.0, z: 2.3, w: 5.8, d: 2.8, type: "lounge" },
-        { floor: 1, label: { en: "Motorbike Parking", id: "Parkir Motor" }, x: 1.5, z: 2.4, w: 2.8, d: 2.6, type: "parking" },
-        { floor: 1, label: { en: "Stairs", id: "Tangga" }, x: 5.2, z: 2.6, w: 2.4, d: 2.4, type: "stairs" },
-        { floor: 2, label: { en: "Lounge Terrace", id: "Teras Santai" }, x: 3.5, z: -1.3, w: 4.4, d: 4.8, type: "balcony" },
-        { floor: 2, label: { en: "Stairs", id: "Tangga" }, x: 5.2, z: 2.6, w: 2.4, d: 2.4, type: "stairs" }
-      ]
-    }
+  rules: [
+    { icon: "♂", title: "Male-Only Residence", text: "Strictly for male tenants (students and working professionals)." },
+    { icon: "1", title: "Single Occupancy", text: "1 person per room to keep the building calm, tidy, and comfortable." },
+    { icon: "🐾", title: "No Pets", text: "Pets are not permitted inside rooms or shared corridors." },
+    { icon: "🚪", title: "Guest Policy", text: "Opposite-gender guests are not allowed inside tenant rooms." },
+    { icon: "🌙", title: "Quiet Hours", text: "Please keep corridor and room noise low after 22:00 WIB." },
+    { icon: "🧹", title: "Clean Shared Spaces", text: "Dispose of trash properly and keep parking, laundry, and gym areas tidy." }
   ],
 
-  landmarks: [
-    { name: "Behind McD Tebet", dist: "Walking", note: { en: "Direct back-complex access", id: "Persis belakang McD Tebet" } },
-    { name: "Universitas Sahid", dist: "428 m", note: { en: "Campus", id: "Kampus" } },
-    { name: "Bank Mandiri Tebet Supomo", dist: "491 m", note: { en: "Bank & ATM", id: "Perbankan" } },
-    { name: "Gereja Santo Fransiskus Asisi", dist: "538 m", note: { en: "Paroki Tebet", id: "Paroki Tebet" } },
-    { name: "RSUD Tebet & Roti Romi", dist: "Nearby", note: { en: "Hospital & Bakery/Culinary", id: "RS & Kuliner Tebet" } },
-    { name: "Mayapada Hospital Kuningan", dist: "2.3 km", note: { en: "Hospital", id: "Rumah Sakit" } },
-    { name: "Warteg Bahari", dist: "2.1 km", note: { en: "Dining", id: "Tempat Makan" } },
-    { name: "Alfamart", dist: "3.0 km", note: { en: "Minimarket reference", id: "Referensi listing" } }
-  ],
-
-  houseRules: [
-    { en: "Men's boarding house (Kost Putra)", id: "Khusus Kost Putra" },
-    { en: "Max 1 person per room", id: "Maks. 1 orang per kamar" },
-    { en: "For students & employees", id: "Khusus mahasiswa & karyawan" },
-    { en: "Not for married couples", id: "Tidak untuk pasutri" },
-    { en: "No pets allowed", id: "Dilarang membawa hewan peliharaan" },
-    { en: "Opposite-gender guests not allowed inside rooms", id: "Lawan jenis dilarang masuk kamar" }
+  sharedFacilities: [
+    { icon: "📶", title: "High-Speed WiFi", text: "Stable fiber internet across both floors for remote work and streaming." },
+    { icon: "🛵", title: "Motorbike Parking", text: "Covered carport behind a slatted steel-and-wood gate for daily commuters." },
+    { icon: "🧺", title: "Laundry & Drying Area", text: "Dedicated washing and air-drying corner for hassle-free weekly chores." },
+    { icon: "🛡️", title: "24-Hour Security", text: "Secure gated entrance, bright hallway lighting, and monitored common areas." },
+    { icon: "💧", title: "Water Dispenser Nook", text: "Refill station in the corridor for everyday drinking water." },
+    { icon: "🏋️", title: "Private Fitness Studio", text: "Available at Branch 2 (Eksklusif) on the 1st floor — squat rack, treadmill & free weights." }
   ],
 
   faqs: [
     {
-      q: { en: "How do I check which rooms are open right now?", id: "Bagaimana cara cek kamar yang kosong saat ini?" },
-      a: {
-        en: "The website highlights sample room types and statuses you can edit in data.js. Tap any WhatsApp button to confirm real-time availability directly with Annisa Nur at 0895-2786-2779.",
-        id: "Website menampilkan tipe kamar dan status sampel yang bisa diperbarui lewat data.js. Klik tombol WhatsApp untuk konfirmasi kamar kosong langsung ke Annisa Nur (0895-2786-2779)."
-      }
+      q: "Are prices and availability on this website real-time?",
+      a: "The site displays template room pricing and sample availability status for previewing the layout and 3D explorer. Always tap WhatsApp to confirm the latest available room and exact monthly rate with Annisa Nur."
     },
     {
-      q: { en: "Is electricity included in the monthly rent?", id: "Apakah harga sewa sudah termasuk listrik?" },
-      a: {
-        en: "At Kost Putra E3Z 2.0, Tipe A and Tipe B listings include electricity. For AC / Exclusive suites, confirm exact electricity terms with the owner via WhatsApp.",
-        id: "Di Kost Putra E3Z 2.0, Tipe A dan Tipe B sudah termasuk listrik. Untuk kamar AC / Exclusive, silakan konfirmasi rincian listrik ke pemilik via WhatsApp."
-      }
+      q: "What is the difference between Branch 1 and Branch 2?",
+      a: "Kost Putra E3Z 2.0 (Branch 1) offers compact, budget-friendly Tipe A rooms starting at Rp 1.100.000/month. E3Z Eksklusif & Private Fitness Studio (Branch 2) offers larger en-suite Exclusive rooms starting at Rp 2.200.000/month with access to the on-site Private Fitness Studio on 1F."
     },
     {
-      q: { en: "Can I visit and see the property in person?", id: "Apakah bisa survei lokasi langsung?" },
-      a: {
-        en: "Of course! Message us on WhatsApp first to schedule your visit to either Jl. Tebet Barat Dalam I A No.2a or Jl. Tebet Bar. Dalam I i No.21.",
-        id: "Tentu bisa! Hubungi kami lewat WhatsApp terlebih dahulu untuk menjadwalkan kunjungan ke E3Z 2.0 atau E3Z Eksklusif."
-      }
+      q: "How do I use the 3D Explorer?",
+      a: "Start outside on the street view, click 'Enter Building' to walk through the front gate into the hallway, walk around with drag/WASD/tap-to-walk, and click any room door to enter a full 360° cutaway view with clickable item labels explaining each piece of furniture."
     },
     {
-      q: { en: "What is included in the Private Fitness Studio?", id: "Ada apa saja di Private Fitness Studio?" },
-      a: {
-        en: "The Exclusive branch (Jl. Tebet Bar. Dalam I i No.21) includes a private gym on Floor 1 exclusively accessible to residents — check @kost_putra_e3z_tebet on Instagram for current gear clips!",
-        id: "Cabang Eksklusif (Jl. Tebet Bar. Dalam I i No.21) dilengkapi gym pribadi di lantai 1 — cek @kost_putra_e3z_tebet di Instagram untuk video terbaru!"
-      }
+      q: "How can I schedule a direct viewing?",
+      a: "Use any WhatsApp button on this site to send a pre-filled message with your preferred branch, room code, and move-in date."
+    },
+    {
+      q: "Is deposit or electricity included?",
+      a: "Deposit terms, electricity tokens, and optional add-ons vary by room type. Please confirm directly with the owner via WhatsApp before booking."
+    }
+  ],
+
+  branches: [
+    {
+      id: "branch1",
+      shortName: "E3Z 2.0",
+      name: "Kost Putra E3Z 2.0",
+      tagline: "Compact, clean Tipe A rooms in a quiet Tebet Barat lane",
+      address: "Jl. Tebet Barat Dalam I A No.2a, Tebet Barat, Jakarta Selatan",
+      mapsUrl: "https://maps.app.goo.gl/nSF5WfTDJJ3u7sYa8",
+      priceFrom: 1100000,
+      priceLabel: "Rp 1.100.000",
+      roomTypeSummary: "Tipe A Standard (2.0 × 2.3 m & 2.5 × 2.5 m)",
+      badge: "Budget Friendly",
+      hasGym: false,
+      highlights: ["Tipe A Rooms", "High-Speed WiFi", "Motorbike Carport", "Laundry Area", "24h Security"],
+      floors: [1, 2],
+      facadeSign: "KOST PUTRA E3Z 2.0",
+      rooms: [
+        {
+          id: "101", code: "101", label: "Room 101", floor: 1, side: "left", slot: 0,
+          type: "Tipe A Standard", preset: "standard",
+          width: 2.5, depth: 2.5, price: 1100000, status: "available",
+          ac: true, bath: "Shared Bath",
+          summary: "Ground-floor corner room with split AC, oak study desk, and wardrobe."
+        },
+        {
+          id: "102", code: "102", label: "Room 102", floor: 1, side: "left", slot: 1,
+          type: "Tipe A Compact", preset: "standard",
+          width: 2.0, depth: 2.3, price: 1100000, status: "occupied",
+          ac: false, bath: "Shared Bath",
+          summary: "Efficient 2.0 × 2.3 m unit ideal for minimalist daily living."
+        },
+        {
+          id: "103", code: "103", label: "Room 103", floor: 1, side: "right", slot: 0,
+          type: "Tipe A Standard", preset: "standard",
+          width: 2.5, depth: 2.5, price: 1100000, status: "available",
+          ac: true, bath: "Shared Bath",
+          summary: "Bright front-side 1F room near the water dispenser and courtyard."
+        },
+        {
+          id: "104", code: "104", label: "Room 104", floor: 1, side: "right", slot: 1,
+          type: "Tipe A Compact", preset: "standard",
+          width: 2.0, depth: 2.3, price: 1100000, status: "occupied",
+          ac: false, bath: "Shared Bath",
+          summary: "Cozy compact unit facing the quiet rear ventilation lightwell."
+        },
+        {
+          id: "201", code: "201", label: "Room 201", floor: 2, side: "left", slot: 0,
+          type: "Tipe A Balcony", preset: "standard",
+          width: 2.5, depth: 2.5, price: 1200000, status: "available",
+          ac: true, bath: "Shared Bath",
+          summary: "Upstairs breezy room with natural daylight from the front side."
+        },
+        {
+          id: "202", code: "202", label: "Room 202", floor: 2, side: "left", slot: 1,
+          type: "Tipe A Compact", preset: "standard",
+          width: 2.0, depth: 2.3, price: 1100000, status: "available",
+          ac: false, bath: "Shared Bath",
+          summary: "Quiet upper-floor single unit with good airflow and natural light."
+        },
+        {
+          id: "203", code: "203", label: "Room 203", floor: 2, side: "right", slot: 0,
+          type: "Tipe A Standard", preset: "standard",
+          width: 2.5, depth: 2.5, price: 1200000, status: "occupied",
+          ac: true, bath: "Shared Bath",
+          summary: "Upper-floor AC unit close to the staircase and balcony terrace."
+        },
+        {
+          id: "204", code: "204", label: "Room 204", floor: 2, side: "right", slot: 1,
+          type: "Tipe A Standard", preset: "standard",
+          width: 2.5, depth: 2.5, price: 1150000, status: "occupied",
+          ac: true, bath: "Shared Bath",
+          summary: "Tucked-away upstairs corner room with calm street-free ambiance."
+        }
+      ]
+    },
+    {
+      id: "branch2",
+      shortName: "E3Z Eksklusif",
+      name: "E3Z Kost Putra Eksklusif & Private Fitness Studio",
+      tagline: "Spacious en-suite rooms paired with an on-site Private Fitness Studio",
+      address: "Jl. Tebet Bar. Dalam I i No.21, Tebet Barat, Jakarta Selatan",
+      mapsUrl: "https://maps.app.goo.gl/mnS5cpq4WJcoBCfV8",
+      priceFrom: 2200000,
+      priceLabel: "Rp 2.200.000",
+      roomTypeSummary: "Exclusive Suites (3.2 × 3.2 m & 3.5 × 3.2 m) + Private Gym",
+      badge: "With Private Gym",
+      hasGym: true,
+      highlights: ["Private Fitness Studio", "En-Suite Bath", "Inverter AC & Smart TV", "Mini-Fridge", "Full-Length Mirror"],
+      floors: [1, 2],
+      facadeSign: "E3Z EKSKLUSIF & GYM",
+      rooms: [
+        {
+          id: "GYM", code: "GYM", label: "Private Fitness Studio", floor: 1, side: "left", slot: 0,
+          type: "Shared Facility", preset: "gym",
+          width: 4.8, depth: 4.2, price: 0, status: "facility",
+          ac: true, bath: "Hydration & Towel Corner",
+          summary: "Resident-only strength & cardio studio on 1F featuring squat rack, treadmill, adjustable bench, dumbbell rack, and kettlebells."
+        },
+        {
+          id: "E101", code: "E101", label: "Suite E101", floor: 1, side: "right", slot: 0,
+          type: "Exclusive En-Suite", preset: "exclusive",
+          width: 3.2, depth: 3.2, price: 2200000, status: "available",
+          ac: true, bath: "En-Suite Bath",
+          summary: "Ground-floor suite with queen bed, glass shower alcove, smart TV, mini-fridge, and quick access to the gym."
+        },
+        {
+          id: "E102", code: "E102", label: "Suite E102", floor: 1, side: "right", slot: 1,
+          type: "Exclusive Plus", preset: "exclusive",
+          width: 3.5, depth: 3.2, price: 2450000, status: "occupied",
+          ac: true, bath: "En-Suite Bath",
+          summary: "Wider 3.5 × 3.2 m suite with generous workspace and full-length wardrobe mirror."
+        },
+        {
+          id: "E201", code: "E201", label: "Suite E201", floor: 2, side: "left", slot: 0,
+          type: "Exclusive Balcony", preset: "exclusive",
+          width: 3.5, depth: 3.2, price: 2500000, status: "available",
+          ac: true, bath: "En-Suite Bath",
+          summary: "Flagship upstairs suite with sliding glass balcony opening, warm oak slats, and TV wall."
+        },
+        {
+          id: "E202", code: "E202", label: "Suite E202", floor: 2, side: "left", slot: 1,
+          type: "Exclusive En-Suite", preset: "exclusive",
+          width: 3.2, depth: 3.2, price: 2250000, status: "occupied",
+          ac: true, bath: "En-Suite Bath",
+          summary: "Sunlit 2F suite tailored for hybrid workers with ergonomic chair and wide desk."
+        },
+        {
+          id: "E203", code: "E203", label: "Suite E203", floor: 2, side: "right", slot: 0,
+          type: "Exclusive En-Suite", preset: "exclusive",
+          width: 3.2, depth: 3.2, price: 2200000, status: "available",
+          ac: true, bath: "En-Suite Bath",
+          summary: "Minimalist pastel-orange suite with under-bed LED accent glow and en-suite glass bath."
+        },
+        {
+          id: "E204", code: "E204", label: "Suite E204", floor: 2, side: "right", slot: 1,
+          type: "Exclusive Plus", preset: "exclusive",
+          width: 3.5, depth: 3.2, price: 2450000, status: "occupied",
+          ac: true, bath: "En-Suite Bath",
+          summary: "Spacious corner suite on 2F with extra desk depth, bookshelf, and quiet rear light."
+        }
+      ]
     }
   ]
 };
