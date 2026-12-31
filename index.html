@@ -3,117 +3,135 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>E3Z Kost Tebet — Calm Minimalist Living in South Jakarta</title>
-  <meta name="description" content="Explore E3Z Kost Tebet — two male-only boarding residences in Tebet Barat, Jakarta Selatan featuring standard Tipe A/B rooms, exclusive suites, a private fitness studio, and an interactive 3D explorer." />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <title>E3Z Kost Tebet — Soft Minimalist Male Kost in Jakarta Selatan</title>
   <link rel="stylesheet" href="styles.css" />
 </head>
-<body data-page="home">
-  <header id="site-header"></header>
+<body>
+  <header class="site-header">
+    <div class="container nav-inner">
+      <a class="brand" href="index.html">
+        <span class="brand-mark">E3Z</span>
+        <span class="brand-text">
+          Kost Tebet
+          <span>Jakarta Selatan</span>
+        </span>
+      </a>
+      <button class="menu-toggle" type="button" aria-label="Toggle navigation" aria-expanded="false">☰</button>
+      <nav class="nav-links" aria-label="Primary navigation">
+          <a href="index.html" class="active">Home</a>
+          <a href="profile.html" class="">Profile</a>
+          <a href="owner.html" class="">Owner</a>
+          <a href="locations.html" class="">Locations</a>
+          <a href="explorer.html" class="nav-cta">3D Explore</a>
+      </nav>
+    </div>
+  </header>
 
   <main>
     <section class="hero">
       <div class="container hero-grid">
-        <div class="hero-copy">
+        <div>
           <span class="eyebrow">Tebet Barat · Jakarta Selatan</span>
-          <h1>Soft, calm living built for focused days.</h1>
-          <p>
-            Welcome to <strong>E3Z Kost Tebet</strong> — two well-kept male-only residences managed directly by Annisa Nur.
-            Choose practical Tipe A &amp; B rooms at Kost Putra E3Z 2.0, or step up to Exclusive Suites with a private fitness studio downstairs.
+          <h1 style="margin-top:16px;">A calm, warm place to call home in Tebet.</h1>
+          <p class="lead">
+            Explore both <strong>E3Z Kost Tebet</strong> branches before you visit — start from the outside street view, step inside the hallway, and inspect every room in 360° with labeled furniture details.
           </p>
-          <div class="hero-cta-row">
-            <a href="explorer.html" class="btn btn-primary btn-lg">Launch 3D Explorer</a>
-            <a href="profile.html" class="btn btn-outline btn-lg">Compare Rooms</a>
+          <div class="hero-actions">
+            <a class="btn btn-accent" href="explorer.html">Launch 3D Explorer →</a>
+            <a class="btn btn-primary" data-wa-link data-wa-msg="Hi Annisa, I would like to ask about available rooms at E3Z Kost Tebet." href="#">Chat on WhatsApp</a>
+            <a class="btn btn-outline" href="locations.html">Compare Branches</a>
           </div>
           <div class="hero-stats">
-            <div>
-              <div class="stat-value">2 Branches</div>
-              <div class="stat-label">Both in Tebet Barat</div>
+            <div class="stat-pill">
+              <strong>2</strong>
+              <span>Tebet Barat branches</span>
             </div>
-            <div>
-              <div class="stat-value">Rp950k+</div>
-              <div class="stat-label">Monthly rates</div>
+            <div class="stat-pill">
+              <strong>Rp 1.1M+</strong>
+              <span>Starting monthly rate</span>
             </div>
-            <div>
-              <div class="stat-value">24/7</div>
-              <div class="stat-label">Security &amp; CCTV</div>
+            <div class="stat-pill">
+              <strong>3-Stage</strong>
+              <span>Outside → Hall → 360° Room</span>
             </div>
           </div>
         </div>
 
         <div class="hero-visual">
-          <div class="hero-iso-art" aria-hidden="true">
-            <!-- Lightweight isometric architectural preview matching pastel orange theme -->
-            <svg viewBox="0 0 420 350" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">
+          <div class="hero-svg-stage">
+            <svg viewBox="0 0 420 260" width="100%" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Illustration of E3Z Kost Tebet minimalist peach facade">
               <defs>
-                <linearGradient id="sunGlow" x1="0" y1="0" x2="1" y2="1">
-                  <stop offset="0%" stop-color="#fff8f1"/>
-                  <stop offset="100%" stop-color="#f6c19f"/>
+                <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#f9d8bc"/>
+                  <stop offset="100%" stop-color="#fff4e9"/>
                 </linearGradient>
-                <linearGradient id="roofGrad" x1="0" y1="0" x2="1" y2="1">
-                  <stop offset="0%" stop-color="#bf6c43"/>
-                  <stop offset="100%" stop-color="#8b4221"/>
+                <linearGradient id="road" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#7c6c64"/>
+                  <stop offset="100%" stop-color="#5d4f48"/>
                 </linearGradient>
               </defs>
-              <!-- Soft sun disc -->
-              <circle cx="332" cy="70" r="46" fill="#fffaf3" opacity="0.72"/>
-              <!-- Ground pad -->
-              <ellipse cx="210" cy="292" rx="166" ry="30" fill="#a8552d" opacity="0.14"/>
-              <polygon points="210,206 368,266 210,318 52,266" fill="#e9cdb7"/>
-              <polygon points="210,318 368,266 368,274 210,326" fill="#caa489"/>
-              <polygon points="210,318 52,266 52,274 210,326" fill="#d9b79e"/>
-              <!-- Ground Floor block -->
-              <polygon points="210,164 334,210 334,264 210,308" fill="#fdf8f3"/>
-              <polygon points="210,164 86,210 86,264 210,308" fill="#f2e2d4"/>
-              <!-- Second Floor block -->
-              <polygon points="210,104 334,150 334,206 210,250" fill="#fffdf9"/>
-              <polygon points="210,104 86,150 86,206 210,250" fill="#f5e7da"/>
-              <!-- Balcony slab -->
-              <polygon points="210,250 342,202 334,199 210,244" fill="#d9ab8c"/>
-              <polygon points="210,206 342,158 342,163 210,211" fill="#e4bea2"/>
-              <!-- Sloped Terracotta Roof -->
-              <polygon points="210,68 352,130 210,180 68,130" fill="url(#roofGrad)"/>
-              <polygon points="210,180 352,130 352,139 210,189" fill="#7a391b"/>
-              <polygon points="210,180 68,130 68,139 210,189" fill="#9c502b"/>
-              <!-- Windows & Warm Glow -->
-              <polygon points="118,176 154,189 154,215 118,202" fill="#f6c19f" stroke="#a8552d" stroke-width="2"/>
-              <polygon points="168,194 196,204 196,230 168,220" fill="#f6c19f" stroke="#a8552d" stroke-width="2"/>
-              <polygon points="234,196 270,183 270,209 234,222" fill="#fbe4d3" stroke="#a8552d" stroke-width="2"/>
-              <polygon points="284,178 314,167 314,193 284,204" fill="#fbe4d3" stroke="#a8552d" stroke-width="2"/>
-              <!-- Lower Door & Window -->
-              <polygon points="236,246 262,237 262,288 236,297" fill="#a8552d"/>
-              <polygon points="284,230 314,219 314,249 284,260" fill="#f6c19f" stroke="#a8552d" stroke-width="2"/>
-              <polygon points="118,226 154,239 154,266 118,253" fill="#f6c19f" stroke="#a8552d" stroke-width="2"/>
-              <!-- Minimalist Trees -->
-              <circle cx="76" cy="242" r="19" fill="#8ca382"/>
-              <rect x="74" y="256" width="4" height="16" fill="#7c5640"/>
-              <circle cx="348" cy="236" r="15" fill="#9ab08e"/>
-              <rect x="346" y="247" width="4" height="14" fill="#7c5640"/>
+              <rect width="420" height="260" fill="url(#sky)"/>
+              <circle cx="348" cy="54" r="28" fill="#ffe8be" opacity="0.9"/>
+              <!-- Neighbor silhouettes -->
+              <rect x="0" y="92" width="66" height="120" rx="4" fill="#ecd5c0"/>
+              <rect x="352" y="84" width="70" height="128" rx="4" fill="#e9cfb8"/>
+              <!-- Main Kost Building -->
+              <rect x="74" y="48" width="272" height="164" rx="8" fill="#fffaf5" stroke="#dfbfa4" stroke-width="2"/>
+              <rect x="74" y="48" width="272" height="14" rx="4" fill="#e2966a"/>
+              <rect x="74" y="124" width="272" height="10" fill="#f6c19f"/>
+              <!-- 2F teak louver & roster accent -->
+              <rect x="92" y="72" width="62" height="44" rx="4" fill="#f1d9c3"/>
+              <line x1="104" y1="72" x2="104" y2="116" stroke="#c08057" stroke-width="4"/>
+              <line x1="118" y1="72" x2="118" y2="116" stroke="#c08057" stroke-width="4"/>
+              <line x1="132" y1="72" x2="132" y2="116" stroke="#c08057" stroke-width="4"/>
+              <line x1="146" y1="72" x2="146" y2="116" stroke="#c08057" stroke-width="4"/>
+              <!-- 2F balcony glass -->
+              <rect x="172" y="74" width="154" height="42" rx="4" fill="#d9e8f0" opacity="0.8"/>
+              <rect x="172" y="94" width="154" height="22" fill="#e6f2f6" opacity="0.65" stroke="#a8552d" stroke-width="1.5"/>
+              <!-- Glowing Sign -->
+              <rect x="148" y="136" width="124" height="20" rx="5" fill="#352822"/>
+              <text x="210" y="150" font-family="sans-serif" font-weight="800" font-size="9.5" fill="#f6c19f" text-anchor="middle" letter-spacing="1.2">E3Z KOST TEBET</text>
+              <!-- Gate & Door -->
+              <rect x="98" y="164" width="110" height="48" fill="#5e4b42"/>
+              <rect x="104" y="168" width="12" height="44" fill="#c08057"/>
+              <rect x="122" y="168" width="12" height="44" fill="#c08057"/>
+              <rect x="140" y="168" width="12" height="44" fill="#c08057"/>
+              <rect x="228" y="166" width="42" height="46" rx="3" fill="#a8552d"/>
+              <rect x="284" y="166" width="42" height="36" rx="4" fill="#f7d6b5" stroke="#c08057" stroke-width="2"/>
+              <!-- Tree -->
+              <rect x="44" y="168" width="8" height="44" fill="#7c5b47"/>
+              <circle cx="48" cy="154" r="24" fill="#7da06b"/>
+              <circle cx="34" cy="162" r="16" fill="#678a57"/>
+              <circle cx="62" cy="164" r="15" fill="#8db07b"/>
+              <!-- Road -->
+              <rect x="0" y="212" width="420" height="48" fill="url(#road)"/>
+              <line x1="20" y1="236" x2="70" y2="236" stroke="#fdf8f3" stroke-width="3" stroke-dasharray="18 22"/>
+              <line x1="120" y1="236" x2="360" y2="236" stroke="#fdf8f3" stroke-width="3" stroke-dasharray="28 24"/>
             </svg>
           </div>
-          <div class="hero-visual-meta">
-            <div>
-              <strong style="display:block;font-size:0.95rem;">Interactive 2-Story 3D Tour</strong>
-              <span style="font-size:0.8rem;color:var(--ink-muted);">Walk the U-turn stairs, open doors, switch rooms &amp; view 2D plan</span>
+          <div class="hero-card-preview">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+              <strong>New Upgraded 3D Explorer</strong>
+              <span class="badge badge-peach">Interactive</span>
             </div>
-            <a href="explorer.html" class="btn btn-soft btn-sm">Open →</a>
+            <p style="margin:6px 0 12px;color:var(--ink-soft);font-size:0.86rem;">
+              Sculpted beds, ergonomic chairs, roster facade, scooters, AC, en-suite glass bath, and the full 1F Private Fitness Studio — click any item pin to see what it's for.
+            </p>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <a class="btn btn-primary btn-sm" href="explorer.html?branch=branch1">Tour E3Z 2.0</a>
+              <a class="btn btn-outline btn-sm" href="explorer.html?branch=branch2">Tour Eksklusif &amp; Gym</a>
+            </div>
           </div>
         </div>
       </div>
     </section>
 
-    <section class="section section-alt">
+    <section class="section-tight">
       <div class="container">
-        <div class="section-head">
-          <div>
-            <span class="eyebrow">Two Tebet Barat Locations</span>
-            <h2 style="margin-top:0.55rem;">Choose the branch that fits your routine</h2>
-          </div>
-          <a href="locations.html" class="btn btn-outline btn-sm">All Locations →</a>
+        <div class="notice-strip">
+          <span>ℹ️</span>
+          <span data-sample-notice></span>
         </div>
-        <div class="grid-2" id="home-branches"></div>
       </div>
     </section>
 
@@ -121,42 +139,62 @@
       <div class="container">
         <div class="section-head">
           <div>
-            <span class="eyebrow">Room Lineup</span>
-            <h2 style="margin-top:0.55rem;">Featured rooms &amp; suites</h2>
-            <p>Every room card links straight into its furnished 3D layout so you can inspect proportions before visiting.</p>
+            <span class="eyebrow">Our Residences</span>
+            <h2 style="margin-top:10px;">Two branches in Tebet Barat</h2>
           </div>
-          <a href="profile.html" class="btn btn-outline btn-sm">See Full Matrix →</a>
+          <a class="btn btn-outline btn-sm" href="locations.html">View Addresses &amp; Maps →</a>
         </div>
-        <div class="grid-3" id="home-featured-rooms"></div>
+        <div class="grid-2" id="homeBranches"></div>
       </div>
     </section>
 
-    <section class="section section-alt">
+    <section class="section" style="background:var(--surface-alt);border-block:1px solid var(--border);">
       <div class="container">
         <div class="section-head">
           <div>
-            <span class="eyebrow">Everyday Essentials</span>
-            <h2 style="margin-top:0.55rem;">What’s included across E3Z Kost</h2>
+            <span class="eyebrow">Living Standards</span>
+            <h2 style="margin-top:10px;">Shared essentials across E3Z</h2>
           </div>
+          <a class="btn btn-outline btn-sm" href="profile.html">House Rules &amp; Profile →</a>
         </div>
-        <div class="grid-3" id="home-facilities"></div>
+        <div class="grid-3" id="facilitiesGrid"></div>
       </div>
     </section>
 
     <section class="section">
-      <div class="container" style="max-width:860px;">
-        <div class="section-head" style="justify-content:center;text-align:center;">
+      <div class="container">
+        <div class="cta-banner">
           <div>
-            <span class="eyebrow">Good to Know</span>
-            <h2 style="margin-top:0.55rem;">Frequently asked questions</h2>
+            <h2 style="font-size:clamp(1.4rem,2.6vw,2rem);">Walk inside virtually before booking.</h2>
+            <p style="margin:8px 0 0;color:var(--ink);opacity:0.85;max-width:52ch;">Switch between 1F and 2F, toggle 3D Tour or 2D Floor Plan, and inspect every furniture item directly inside the room.</p>
+          </div>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;">
+            <a class="btn btn-accent" href="explorer.html">Open 3D Explorer</a>
+            <a class="btn btn-outline" style="background:#fffaf5;" href="owner.html">Contact Owner</a>
           </div>
         </div>
-        <div class="faq-list" id="home-faq"></div>
       </div>
     </section>
   </main>
 
-  <footer id="site-footer"></footer>
+  <footer class="site-footer">
+    <div class="container footer-grid">
+      <div>
+        <strong style="color:var(--ink);font-size:1rem;">E3Z Kost Tebet</strong>
+        <p style="margin:6px 0 0;max-width:42ch;">Two male boarding house branches in Tebet Barat, Jakarta Selatan. Managed by Annisa Nur · WhatsApp 0895-2786-2779 · Instagram @kost_putra_e3z_tebet.</p>
+      </div>
+      <div class="footer-links">
+        <a href="index.html">Home</a>
+        <a href="profile.html">Profile</a>
+        <a href="owner.html">Owner</a>
+        <a href="locations.html">Locations</a>
+        <a href="explorer.html">3D Explorer</a>
+      </div>
+      <div style="width:100%;font-size:0.78rem;color:var(--ink-muted);border-top:1px solid var(--border);padding-top:14px;">
+        © <span id="year">2026</span> E3Z Kost Tebet. Sample prices &amp; availability in <code>data.js</code> should be confirmed with the owner.
+      </div>
+    </div>
+  </footer>
   <script src="data.js"></script>
   <script src="site.js"></script>
 </body>
