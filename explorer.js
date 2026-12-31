@@ -261,7 +261,7 @@
 
   state.webglReady = true;
   const isMobile = /Mobi|Android|iPhone|iPad|iPod/i.test(navigator.userAgent || "") || window.innerWidth <= 768;
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, isMobile ? 1.5 : 2));
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   renderer.outputEncoding = THREE.sRGBEncoding;
@@ -331,18 +331,42 @@
   // PROCEDURAL CANVAS TEXTURES (Rich PBR-feel without external images!)
   // =========================================================================
   const TEX = {};
+  let grain = null;
+  function grainTile() {
+    if (grain) return grain;
+    grain = document.createElement("canvas");
+    grain.width = grain.height = 256;
+    const g = grain.getContext("2d");
+    const img = g.createImageData(256, 256);
+    for (let i = 0; i < img.data.length; i += 4) {
+      const v = Math.random() < 0.5 ? 0 : 255;
+      img.data.set([v, v, v, Math.random() * 20], i);
+    }
+    g.putImageData(img, 0, 0);
+    return grain;
+  }
+
   function makeCanvasTex(w, h, drawFn, repeatX = 1, repeatY = 1, isColor = true) {
     const c = document.createElement("canvas");
-    c.width = w;
-    c.height = h;
+    c.width = w * 2;
+    c.height = h * 2;
     const ctx = c.getContext("2d");
+    ctx.scale(2, 2);
     drawFn(ctx, w, h);
+    if (isColor) {
+      // fine surface grain; source-atop keeps cutouts transparent
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      ctx.globalAlpha = 1;
+      ctx.globalCompositeOperation = "source-atop";
+      ctx.fillStyle = ctx.createPattern(grainTile(), "repeat");
+      ctx.fillRect(0, 0, c.width, c.height);
+    }
     const t = new THREE.CanvasTexture(c);
     t.wrapS = THREE.RepeatWrapping;
     t.wrapT = THREE.RepeatWrapping;
     t.repeat.set(repeatX, repeatY);
     if (isColor) t.encoding = THREE.sRGBEncoding;
-    t.anisotropy = 4;
+    t.anisotropy = renderer.capabilities.getMaxAnisotropy();
     return t;
   }
 
@@ -2540,7 +2564,7 @@
   }
 
   function resolveRoomCollision(pos, room, r = null) {
-    const rad = r !== null ? r : (room.width < 2.2 ? 0.16 : 0.20);
+    const rad = r !== null ? r : 0.1;
     const hw = room.width / 2 - rad - 0.04;
     const hd = room.depth / 2 - rad - 0.04;
     pos.x = Math.max(-hw, Math.min(hw, pos.x));
@@ -2580,7 +2604,7 @@
     state.busyTransition = true;
     state.floor = targetFloor;
     buildHallwayStage();
-    walk.stairLane = null;
+    walk.stairLane = null; walk.climb = null;
     walk.targetMove = null;
     walk.pos.set(targetFloor === 2 ? 0.62 : -0.62, 1.56, -4.15);
     walk.yaw = Math.PI; // face down the new hallway toward +Z
@@ -2594,82 +2618,43 @@
   function clamp01(v) { return Math.max(0, Math.min(1, v)); }
 
   function updateHallwayWalkAndStairs() {
-    const is2F = state.floor === 2;
-    const x = walk.pos.x;
-    const z = walk.pos.z;
-
-    if (!walk.stairLane) {
-      walk.pos.x = Math.max(-0.88, Math.min(0.88, x));
-      walk.pos.z = Math.min(4.35, z);
-      walk.pos.y = 1.56;
-      if (walk.pos.z <= -4.95) {
-        if (!is2F && walk.pos.x <= 0.16) {
-          walk.stairLane = "lower";
-          walk.pos.x = Math.max(-0.96, Math.min(-0.34, walk.pos.x));
-        } else if (is2F && walk.pos.x >= -0.16) {
-          walk.stairLane = "upper";
-          walk.pos.x = Math.max(0.34, Math.min(0.96, walk.pos.x));
-        } else {
-          walk.pos.z = -4.92;
-        }
-      }
-      return;
+    walk.pos.x = Math.max(-0.88, Math.min(0.88, walk.pos.x));
+    walk.pos.z = Math.min(4.35, walk.pos.z);
+    walk.pos.y = 1.56;
+    if (walk.pos.z <= -4.7) {
+      walk.pos.z = -4.7;
+      startStairClimb();
     }
+  }
 
-    if (walk.stairLane === "lower") {
-      walk.pos.x = Math.max(-0.96, Math.min(-0.34, walk.pos.x));
-      if (!is2F) {
-        if (walk.pos.z > -4.95) {
-          walk.stairLane = null;
-          walk.pos.y = 1.56;
-        } else if (walk.pos.z < -7.25) {
-          walk.stairLane = "landing";
-          walk.pos.y = 1.56 + 1.525;
-        } else {
-          walk.pos.y = 1.56 + clamp01((-4.95 - walk.pos.z) / 2.25) * 1.525;
-        }
-      } else {
-        // Descending back down toward 1F
-        if (walk.pos.z < -7.25) {
-          walk.stairLane = "landing";
-          walk.pos.y = 1.56 - 1.525;
-        } else if (walk.pos.z >= -5.60) {
-          switchFloorViaStairs(1);
-          return;
-        } else {
-          walk.pos.y = 1.56 - 1.525 - clamp01((walk.pos.z + 7.20) / 2.25) * 1.525;
-        }
-      }
-    } else if (walk.stairLane === "landing") {
-      walk.pos.x = Math.max(-0.96, Math.min(0.96, walk.pos.x));
-      walk.pos.z = Math.max(-8.12, walk.pos.z);
-      walk.pos.y = 1.56 + (is2F ? -1.525 : 1.525);
-      if (walk.pos.z > -7.20) {
-        walk.stairLane = walk.pos.x < 0 ? "lower" : "upper";
-      }
-    } else if (walk.stairLane === "upper") {
-      walk.pos.x = Math.max(0.34, Math.min(0.96, walk.pos.x));
-      if (!is2F) {
-        // Climbing up toward 2F
-        if (walk.pos.z < -7.25) {
-          walk.stairLane = "landing";
-          walk.pos.y = 1.56 + 1.525;
-        } else if (walk.pos.z >= -5.60) {
-          switchFloorViaStairs(2);
-          return;
-        } else {
-          walk.pos.y = 1.56 + 1.525 + clamp01((walk.pos.z + 7.20) / 2.25) * 1.525;
-        }
-      } else {
-        if (walk.pos.z > -4.95) {
-          walk.stairLane = null;
-          walk.pos.y = 1.56;
-        } else if (walk.pos.z < -7.25) {
-          walk.stairLane = "landing";
-          walk.pos.y = 1.56 - 1.525;
-        } else {
-          walk.pos.y = 1.56 - clamp01((-4.95 - walk.pos.z) / 2.25) * 1.525;
-        }
+  // Guided U-turn climb: one forward press (or the stair pin) does the whole flight
+  function startStairClimb() {
+    if (walk.climb) return;
+    const up = [[-.65,1.56,-4.95],[-.65,3.085,-7.2],[-.65,3.085,-7.8],[.65,3.085,-7.8],[.65,3.085,-7.2],[.65,4.17,-5.6]];
+    const down = [[.65,1.56,-4.95],[.65,.035,-7.2],[.65,.035,-7.8],[-.65,.035,-7.8],[-.65,.035,-7.2],[-.65,-1.05,-5.6]];
+    const target = state.floor === 2 ? 1 : 2;
+    walk.targetMove = null;
+    walk.climb = { target, i: 0, pts: (target === 2 ? up : down).map((p) => new THREE.Vector3(...p)) };
+  }
+
+  function updateStairClimb(dt) {
+    const c = walk.climb;
+    const goal = c.pts[c.i];
+    const d = goal.clone().sub(walk.pos);
+    const len = d.length();
+    const step = 1.8 * dt;
+    if (Math.hypot(d.x, d.z) > 0.05) {
+      const turn = Math.atan2(-d.x, -d.z) - walk.yaw;
+      walk.yaw += Math.atan2(Math.sin(turn), Math.cos(turn)) * Math.min(1, dt * 6);
+    }
+    walk.pitch += ((d.y / (len || 1)) * 0.5 - walk.pitch) * Math.min(1, dt * 5);
+    if (len > step) {
+      walk.pos.addScaledVector(d, step / len);
+    } else {
+      walk.pos.copy(goal);
+      if (++c.i === c.pts.length) {
+        walk.climb = null;
+        switchFloorViaStairs(c.target);
       }
     }
   }
@@ -2767,7 +2752,7 @@
     walk.pos.set(0, 1.56, 4.15);
     walk.yaw = 0;
     walk.pitch = -0.02;
-    walk.stairLane = null;
+    walk.stairLane = null; walk.climb = null;
     walk.targetMove = null;
     applyWalkCamera(walk.pos, walk.yaw, walk.pitch);
     syncUI();
@@ -2781,7 +2766,10 @@
     state.stage = "room";
     state.selectedItemId = null;
     camTween = null;
+    walk.climb = null;
+    state.roomViewMode = "inside";
     buildRoomStage(room);
+    if (roomWallGroups._ceiling) roomWallGroups._ceiling.visible = true;
     roomWalk.pos.copy(getRoomSpawnPos(room));
     resolveRoomCollision(roomWalk.pos, room);
     roomWalk.targetMove = null;
@@ -3089,7 +3077,7 @@
         sb.addEventListener("pointerdown", (e) => e.stopPropagation());
         sb.addEventListener("click", (e) => {
           e.stopPropagation();
-          switchFloorViaStairs(hallwayStairHotspot.targetFloor);
+          startStairClimb();
         });
         layer.appendChild(sb);
         labelPoolNodes.push({ el: sb, getPos: () => hallwayStairHotspot.pos, id: "stair-pin", margin: 16 });
@@ -3322,7 +3310,7 @@
           return;
         }
         if (state.stage === "hallway" && state.webglReady) {
-          walk.stairLane = null;
+          walk.stairLane = null; walk.climb = null;
           walk.pos.set(0, 1.56, 4.15);
           walk.yaw = 0;
           walk.targetMove = null;
@@ -3444,6 +3432,9 @@
       }
     } else if (state.stage === "outside") {
       applyOrbitCamera();
+    } else if (state.stage === "hallway" && walk.climb) {
+      updateStairClimb(dt);
+      applyWalkCamera(walk.pos, walk.yaw, walk.pitch);
     } else if (state.stage === "hallway") {
       // WASD + Arrow + Mobile D-pad walking
       const speed = 2.6;
@@ -3511,6 +3502,8 @@
       selectionRing.scale.set(s, s, 1);
     }
 
+    const fov = state.stage === "room" && state.roomViewMode === "inside" ? 70 : 48;
+    if (camera.fov !== fov) { camera.fov = fov; camera.updateProjectionMatrix(); }
     renderer.render(scene, camera);
     renderFloatingLabels();
   }
