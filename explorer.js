@@ -386,6 +386,27 @@
       }
     });
 
+    TEX.door = makeCanvasTex(256, 512, (ctx, w, h) => {
+      ctx.fillStyle = "#b97f52";
+      ctx.fillRect(0, 0, w, h);
+      for (let x = 0; x < w; x += 3) {
+        ctx.strokeStyle = Math.random() < 0.5 ? "rgba(84,46,22,.3)" : "rgba(242,204,162,.22)";
+        ctx.lineWidth = 1 + Math.random() * 2;
+        ctx.beginPath();
+        ctx.moveTo(x, 0);
+        ctx.bezierCurveTo(x + 7 * Math.sin(x), h * 0.3, x - 7 * Math.cos(x), h * 0.7, x, h);
+        ctx.stroke();
+      }
+      [[36, 40, 184, 210], [36, 286, 184, 186]].forEach(([x, y, pw, ph]) => {
+        ctx.lineWidth = 9;
+        ctx.strokeStyle = "rgba(60,30,12,.55)";
+        ctx.strokeRect(x, y, pw, ph);
+        ctx.lineWidth = 3;
+        ctx.strokeStyle = "rgba(255,226,190,.7)";
+        ctx.strokeRect(x + 8, y + 8, pw - 16, ph - 16);
+      });
+    });
+
     // Darker walnut wood
     TEX.walnut = makeCanvasTex(256, 256, (ctx, w, h) => {
       ctx.fillStyle = "#7a5237";
@@ -846,6 +867,20 @@
     s.lineTo(-hw, -hh + rr);
     s.quadraticCurveTo(-hw, -hh, -hw + rr, -hh);
     return s;
+  }
+
+  // Box UVs map the whole door texture onto each face
+  function doorSlab(w, h, d, gym = false, handle = false) {
+    const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), new THREE.MeshStandardMaterial({
+      map: TEX.door, bumpMap: TEX.door, bumpScale: 0.012, roughness: 0.48, color: gym ? 0xe89a80 : 0xffffff
+    }));
+    m.castShadow = m.receiveShadow = true;
+    if (handle) [-1, 1].forEach((side) => {
+      const k = box(0.13, 0.03, 0.03, MAT.brass);
+      k.position.set(w * 0.33, -0.05, side * (d / 2 + 0.025));
+      m.add(k);
+    });
+    return m;
   }
 
   function beveledBox(w, h, d, r = 0.03, bevel = 0.015, mat) {
@@ -1661,7 +1696,7 @@
     grp.add(warmInterior);
     mainDoorPivot = new THREE.Group();
     mainDoorPivot.position.set(0.66, 0.1, 0.08);
-    const doorLeaf = beveledBox(1.06, 2.18, 0.06, 0.02, 0.01, MAT.oak);
+    const doorLeaf = doorSlab(1.06, 2.18, 0.06);
     doorLeaf.position.set(0.53, 1.09, 0);
     mainDoorPivot.add(doorLeaf);
     const dHandle = cyl(0.016, 0.016, 0.24, 10, MAT.brass);
@@ -1824,7 +1859,7 @@
     const frontWall = box(hallW + 0.3, hallH, 0.16, MAT.stucco, false, true);
     frontWall.position.set(0, hallH / 2, hallL / 2 + 0.08);
     grp.add(frontWall);
-    const exitDoor = beveledBox(1.06, 2.2, 0.08, 0.02, 0.01, MAT.oak);
+    const exitDoor = doorSlab(1.06, 2.2, 0.08, false, true);
     exitDoor.position.set(0, 1.1, hallL / 2 - 0.02);
     grp.add(exitDoor);
     const shoeRack = beveledBox(0.75, 0.52, 0.3, 0.03, 0.01, MAT.walnut);
@@ -2014,19 +2049,16 @@
       // Pivoting wooden door leaf (rotates INWARD in swingAndEnterRoom)
       const pivot = new THREE.Group();
       pivot.position.set(xWall + facing * 0.055, 0.01, zPos - 0.46);
-      const doorColor = room.preset === "gym" ? MAT.terracotta : MAT.oak;
-      const leaf = beveledBox(0.065, 2.08, 0.92, 0.02, 0.01, doorColor);
+      const leaf = doorSlab(0.065, 2.08, 0.92, room.preset === "gym");
       leaf.position.set(0, 1.04, 0.46);
       leaf.userData.doorRoomId = room.id;
       pivot.add(leaf);
 
-      // Subtle door molding panels
-      [1.52, 0.62].forEach((py) => {
-        const pn = beveledBox(0.08, 0.62, 0.62, 0.02, 0.008, room.preset === "gym" ? MAT.peachTrim : MAT.walnut);
-        pn.position.set(0, py, 0.46);
-        pn.userData.doorRoomId = room.id;
-        pivot.add(pn);
-      });
+      const mat = box(0.42, 0.015, 0.7, new THREE.MeshStandardMaterial({ color: 0x8a5a3c, roughness: 1 }), false, true);
+      mat.position.set(xWall + facing * 0.34, 0.012, zPos);
+      const plate = box(0.02, 0.12, 0.08, new THREE.MeshStandardMaterial({ color: 0xfdf8f0, roughness: 0.3 }));
+      plate.position.set(xWall + facing * 0.02, 1.2, zPos + 0.68);
+      grp.add(mat, plate);
 
       // Lever handle
       const hdl = cyl(0.015, 0.015, 0.14, 10, MAT.brass);
@@ -2136,7 +2168,7 @@
     grp.add(roomLight);
 
     // Room entry door mounted on South wall (centered in clear walkway)
-    const entryDoor = beveledBox(0.82, 2.02, 0.05, 0.02, 0.01, MAT.oak);
+    const entryDoor = doorSlab(0.82, 2.02, 0.05, false, true);
     entryDoor.position.set(room.preset === "exclusive" ? -0.18 : 0.0, 1.01 - sillH, wallT / 2 + 0.02);
     southUp.add(entryDoor);
 
@@ -2660,21 +2692,32 @@
   }
 
   let camTween = null;
+  let autoLook = false;
+
+  let camKey = "", camTime = 0;
+  function damping() {
+    const key = [state.stage, state.floor, state.roomId, state.roomViewMode].join();
+    const now = performance.now();
+    const k = key !== camKey ? 1 : 1 - Math.exp(-Math.min(50, now - camTime) * 0.016);
+    camKey = key;
+    camTime = now;
+    return k;
+  }
 
   function applyOrbitCamera() {
     const sinP = Math.sin(orbit.phi);
-    camera.position.set(
+    camera.position.lerp(new THREE.Vector3(
       orbit.target.x + orbit.radius * sinP * Math.sin(orbit.theta),
       orbit.target.y + orbit.radius * Math.cos(orbit.phi),
       orbit.target.z + orbit.radius * sinP * Math.cos(orbit.theta)
-    );
+    ), damping());
     camera.lookAt(orbit.target);
   }
 
   function applyWalkCamera(pos, yaw, pitch) {
-    camera.position.copy(pos);
-    const euler = new THREE.Euler(pitch, yaw, 0, "YXZ");
-    camera.quaternion.setFromEuler(euler);
+    const k = damping();
+    camera.position.lerp(pos, k);
+    camera.quaternion.slerp(new THREE.Quaternion().setFromEuler(new THREE.Euler(pitch, yaw, 0, "YXZ")), k);
   }
 
   function tweenCamera(toPos, toTarget, duration = 0.9, onDone = null) {
@@ -2770,6 +2813,12 @@
     state.roomViewMode = "inside";
     buildRoomStage(room);
     if (roomWallGroups._ceiling) roomWallGroups._ceiling.visible = true;
+    const W = room.width, D = room.depth;
+    [[W, .02, 0, .01 - D / 2], [W, .02, 0, D / 2 - .01], [.02, D, .01 - W / 2, 0], [.02, D, W / 2 - .01, 0]].forEach(([w, d, x, z]) => {
+      const skirt = box(w, 0.09, d, MAT.walnut, false, true);
+      skirt.position.set(x, 0.045, z);
+      stageGroups.room.add(skirt);
+    });
     roomWalk.pos.copy(getRoomSpawnPos(room));
     resolveRoomCollision(roomWalk.pos, room);
     roomWalk.targetMove = null;
@@ -3127,8 +3176,8 @@
     const openAngle = doorInfo.facing > 0 ? -1.12 : 1.12;
     let t = 0;
     const step = () => {
-      t += 0.08;
-      doorInfo.pivot.rotation.y = openAngle * Math.min(1, t);
+      t += 0.035;
+      doorInfo.pivot.rotation.y = openAngle * (([k]) => k * k * (3 - 2 * k))([Math.min(1, t)]);
       if (t < 1) {
         requestAnimationFrame(step);
       } else {
@@ -3483,6 +3532,12 @@
       }
     }
 
+    if (autoLook) {
+      orbit.theta += dt * 0.25;
+      if (state.stage === "hallway") walk.yaw += dt * 0.25;
+      if (state.stage === "room") roomInsideLook.yaw += dt * 0.25;
+    }
+
     // 2. SMART 360° CUTAWAY WALLS — auto-lower any wall blocking the camera!
     if (state.stage === "room" && state.roomViewMode === "cutaway") {
       const camDir = camera.position.clone().sub(new THREE.Vector3(0, 0.9, 0)).normalize();
@@ -3506,6 +3561,41 @@
     if (camera.fov !== fov) { camera.fov = fov; camera.updateProjectionMatrix(); }
     renderer.render(scene, camera);
     renderFloatingLabels();
+  }
+
+  // Soft indoor reflections
+  const envScene = new THREE.Scene();
+  envScene.background = new THREE.Color(0x4a3d33);
+  const skylight = new THREE.Mesh(new THREE.PlaneGeometry(7, 7), new THREE.MeshBasicMaterial({ color: 0xfff1dd, side: THREE.DoubleSide }));
+  skylight.position.y = 4;
+  skylight.rotation.x = Math.PI / 2;
+  envScene.add(skylight);
+  scene.environment = new THREE.PMREMGenerator(renderer).fromScene(envScene, 0.04).texture;
+
+  const bar = document.createElement("div");
+  bar.className = "tour-bar";
+  el.viewportCard.after(bar);
+  function addTool(text, onClick) {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "stage-btn";
+    b.textContent = text;
+    b.onclick = () => onClick(b);
+    bar.append(b);
+  }
+  const flip = (b) => b.setAttribute("aria-pressed", b.getAttribute("aria-pressed") !== "true") || b.getAttribute("aria-pressed") === "true";
+  addTool("Auto look around", (b) => { autoLook = flip(b); });
+  addTool("Evening mode", (b) => { el.canvas.style.filter = flip(b) ? "brightness(.65) sepia(.2)" : ""; });
+  addTool("Save photo", () => {
+    renderer.render(scene, camera);
+    const link = document.createElement("a");
+    link.href = el.canvas.toDataURL("image/png");
+    link.download = "e3z-kost.png";
+    link.click();
+  });
+  if (el.viewportCard.requestFullscreen) {
+    addTool("Full screen", () => el.viewportCard.requestFullscreen());
+    document.addEventListener("fullscreenchange", handleResize);
   }
 
   // Boot Explorer!
