@@ -8,8 +8,6 @@
   .strip div{display:inline-block;animation:slide 24s linear infinite}
   .strip span{padding:0 28px}
   @keyframes slide{to{transform:translateX(-50%)}}
-  .dash a{animation:float 5s ease-in-out infinite}
-  .dash a:nth-child(even){animation-delay:-2.5s}
   @keyframes float{50%{transform:translateY(-10px)}}
   .progress{position:fixed;top:0;left:0;width:100%;height:4px;background:#a8552d;z-index:999;transform-origin:left;scale:0 1}
   @supports (animation-timeline:view()){
@@ -37,18 +35,5 @@
     addEventListener("scroll", () => {
       bar.style.scale = scrollY / Math.max(1, document.documentElement.scrollHeight - innerHeight) + " 1";
     }, { passive: true });
-    const dash = document.querySelector(".dash"), welcome = document.querySelector(".welcome");
-    if (!dash && !welcome) return;
-    const strip = document.createElement("div");
-    strip.className = "strip";
-    strip.setAttribute("aria-hidden", "true");
-    const words = ["E3Z 2.0", "E3Z Eksklusif & Gym", "Tebet Barat", "Jakarta Selatan", "3D Explorer"]
-      .map((w) => `<span>${w.replace("&", "&amp;")}</span>`).join("");
-    strip.innerHTML = `<div>${words.repeat(4)}</div>`;
-    if (dash) dash.after(strip);
-    else {
-      strip.style.cssText = "position:fixed;left:0;right:0;bottom:0";
-      document.body.append(strip);
-    }
   });
 })();

@@ -47,3 +47,23 @@
   }
   addEventListener("DOMContentLoaded", () => setTimeout(reveal));
 })();
+
+// iPhone-style tab bar (every page except the greeting)
+addEventListener("DOMContentLoaded", () => {
+  if (document.querySelector(".welcome")) return;
+  const tabs = [
+    ["home", "Home", "M3 11l9-8 9 8v10h-6v-6H9v6H3z"],
+    ["profile", "Profile", "M12 12a4 4 0 100-8 4 4 0 000 8zm-8 9c0-4 4-6 8-6s8 2 8 6z"],
+    ["locations", "Places", "M12 22S5 15 5 9a7 7 0 0114 0c0 6-7 13-7 13zm0-10a3 3 0 100-6 3 3 0 000 6z"],
+    ["owner", "Owner", "M4 4h16v13H9l-5 4z"],
+    ["explorer", "3D Tour", "M12 2l9 5v10l-9 5-9-5V7zm0 2.5L6 8l6 3.5L18 8z"]
+  ];
+  const now = Math.max(0, tabs.findIndex((t) => location.pathname.includes(t[0])));
+  const nav = document.createElement("nav");
+  nav.className = "tabbar";
+  nav.setAttribute("aria-label", "Main");
+  nav.innerHTML = `<span class="lens" style="translate:${now * 100}% 0"></span>` + tabs.map(([page, name, path], i) =>
+    `<a href="${page}.html"${i === now ? ' aria-current="page"' : ""}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${path}"/></svg>${name}</a>`).join("");
+  document.body.append(nav);
+  document.documentElement.classList.add("has-tabbar");
+});
