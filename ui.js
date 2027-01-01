@@ -117,20 +117,6 @@
         if (e.key === "Enter" || e.key === " ") { e.preventDefault(); toggle(); }
       });
     });
-    if (!window.IntersectionObserver || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const seen = new IntersectionObserver((entries) => {
-      entries.filter((e) => e.isIntersecting).forEach((e, i) => {
-        seen.unobserve(e.target);
-        e.target.style.opacity = "";
-        e.target.animate([{ opacity: 0, translate: "0 28px", filter: "blur(6px)" }, { opacity: 1, translate: "0 0", filter: "blur(0)" }],
-          { duration: 700, delay: i * 80, easing: "cubic-bezier(.2,.7,.2,1)", fill: "backwards" });
-      });
-    });
-    document.querySelectorAll("main h1, main h2, main p, main li, .card, .dash a").forEach((n) => {
-      if (n.parentElement.closest(".card")) return;
-      n.style.opacity = "0";
-      seen.observe(n);
-    });
   }
   addEventListener("DOMContentLoaded", () => setTimeout(setup));
 })();
