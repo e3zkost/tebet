@@ -5,34 +5,21 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Welcome to E3Z Kost Tebet</title>
   <link rel="stylesheet" href="styles.css">
-  <style>
-    .welcome{min-height:100vh;display:grid;place-content:center;justify-items:center;text-align:center;gap:20px;padding:24px}
-    .door{width:120px;height:168px;border-radius:60px 60px 0 0;background:#f6c19f;border:8px solid #352822;border-bottom-width:4px;position:relative}
-    .door::after{content:"";position:absolute;right:16px;top:96px;width:12px;height:12px;border-radius:50%;background:#352822}
-    .welcome h1{font-size:clamp(2.2rem,8vw,4.5rem);margin:0;max-width:14ch}
-    .welcome p{margin:0;max-width:44ch}
-    .welcome>*{animation:rise .9s ease backwards}
-    .welcome>:nth-child(2){animation-delay:.15s}.welcome>:nth-child(n+3){animation-delay:.3s}
-    @keyframes rise{from{opacity:0;translate:0 16px}}
-    @media(prefers-reduced-motion:reduce){.welcome>*{animation:none}}
-  </style>
-  <link rel="stylesheet" href="glass.css?v=2">
+  <style>.welcome{display:grid;justify-items:center;text-align:center;gap:16px;padding:12vh 20px 40px}.welcome h1{font-size:clamp(2.8rem,8vw,5.5rem);margin:0;max-width:14ch}.welcome img{width:min(1000px,100%);border-radius:18px}</style>
+  <link rel="stylesheet" href="apple.css">
 </head>
 <body>
-  <script src="ui.js?v=5"></script>
-  <script src="motion.js?v=2"></script>
-  <script src="glass.js?v=2"></script>
   <main class="welcome">
-    <div class="door" data-depth="34" aria-hidden="true"></div>
     <h1 data-depth="16" id="hello">Selamat datang</h1>
     <p data-depth="8">Welcome to E3Z Kost Tebet, a male kost with two branches in Tebet Barat, Jakarta Selatan.</p>
-    <a class="btn btn-accent" href="profile.html">Meet E3Z Kost</a>
-    <a href="explorer.html">Skip to the 3D explorer</a>
+    <div class="pills"><a class="pill" href="home.html">Enter</a><a class="pill ghost" href="explorer.html">3D tour</a></div>
+    <img src="outside.jpg" alt="3D preview of the building">
   </main>
   <script>
     const hr = new Date().getHours();
     document.getElementById("hello").textContent =
       "Selamat " + (hr < 4 ? "malam" : hr < 11 ? "pagi" : hr < 15 ? "siang" : hr < 18 ? "sore" : "malam") + ", welcome home";
   </script>
+  <script src="apple.js"></script>
 </body>
 </html>
