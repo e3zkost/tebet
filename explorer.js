@@ -2702,38 +2702,34 @@
   // Guided U-turn climb: one forward press (or the stair pin) does the whole flight
   function startStairClimb() {
     if (walk.climb) return;
-    const up = [[-.65,1.56,-4.95],[-.65,3.085,-7.2],[-.65,3.085,-7.8],[.65,3.085,-7.8],[.65,3.085,-7.2],[.65,4.17,-5.6]];
-    const down = [[.65,1.56,-4.95],[.65,.035,-7.2],[.65,.035,-7.8],[-.65,.035,-7.8],[-.65,.035,-7.2],[-.65,-1.05,-5.6]];
     const target = state.floor === 2 ? 1 : 2;
+    const x = target === 2 ? -0.65 : 0.65;
     walk.targetMove = null;
-    walk.climb = { target, i: 0, pts: (target === 2 ? up : down).map((p) => new THREE.Vector3(...p)) };
+    walk.climb = { target, t: 0, view: new THREE.Vector3(x * 0.4, 1.8, -4.4) };
   }
 
+  // Keep a picture of the stairs on screen and fade it into the new floor
+  function crossfade() {
+    renderer.render(scene, camera);
+    const shot = new Image();
+    shot.src = el.canvas.toDataURL("image/jpeg", 0.85);
+    shot.alt = "";
+    shot.style.cssText = "position:absolute;inset:0;width:100%;height:100%;pointer-events:none";
+    el.canvas.after(shot);
+    shot.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 700, delay: 150, fill: "both" }).onfinish = () => shot.remove();
+  }
+
+  // Turn to face the stairwell, then hand over to the crossfade
   function updateStairClimb(dt) {
-    const c = walk.climb;
-    const goal = c.pts[c.i];
-    const d = goal.clone().sub(walk.pos);
-    const len = d.length();
-    const step = 1.8 * dt;
-    if (Math.hypot(d.x, d.z) > 0.05) {
-      const turn = Math.atan2(-d.x, -d.z) - walk.yaw;
-      walk.yaw += Math.atan2(Math.sin(turn), Math.cos(turn)) * Math.min(1, dt * 6);
-    }
-    walk.pitch += ((d.y / (len || 1)) * 0.5 - walk.pitch) * Math.min(1, dt * 5);
-    if (len > step) {
-      walk.pos.addScaledVector(d, step / len);
-    } else {
-      walk.pos.copy(goal);
-      if (++c.i === c.pts.length) {
-        walk.climb = null;
-        if (!c.target) return;
-        switchFloorViaStairs(c.target);
-        if (state.floor !== c.target) return;
-        const exit = walk.pos.clone();
-        walk.pos.set(goal.x, goal.y + (c.target === 2 ? -3.05 : 3.05), goal.z);
-        camera.position.copy(walk.pos);
-        walk.climb = { target: null, i: 0, pts: [exit] };
-      }
+    const c = walk.climb, k = Math.min(1, dt * 5);
+    c.t += dt;
+    walk.pos.lerp(c.view, k);
+    walk.yaw += Math.atan2(Math.sin(-walk.yaw), Math.cos(-walk.yaw)) * k;
+    walk.pitch += ((c.target === 2 ? 0.08 : -0.5) - walk.pitch) * k;
+    if (c.t > 0.8) {
+      walk.climb = null;
+      crossfade();
+      switchFloorViaStairs(c.target);
     }
   }
 
